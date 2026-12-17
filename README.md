@@ -5,6 +5,8 @@ A Chrome / Edge extension with two parts:
 - **Picture-in-Picture and speed control on any site:** YouTube, Instagram, Netflix, Hotstar, Crunchyroll and most other video sites.
 - **A full seek bar for Instagram reels:** drag to any moment, skip, step frame by frame, change speed, save frames.
 
+🌐 **Website & live demo:** https://reelscrubber.bhagwansingh.dev · [Privacy policy](https://reelscrubber.bhagwansingh.dev/privacy)
+
 ## 📥 Install
 
 1. Download or clone this repository:
@@ -83,3 +85,16 @@ Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are l
 ## Links
 
 [LinkedIn](https://www.linkedin.com/in/bhagwan-singh-signin/) · [GitHub](https://github.com/RohitSignIn/reel-scrubber-pip-extension) · [CodePen](https://codepen.io/RohitSignIn)
+
+## 🌐 Website
+
+The homepage lives in `site/` and is deployed on Vercel straight from this repo (no build step).
+
+- `site/index.html`: homepage with a **live demo** that runs the real `content.js` / `styles.css` on `site/demo.mp4`
+- `site/privacy.html`: privacy policy, served at `/privacy` (needed for the Chrome Web Store)
+- `vercel.json`: maps `/` and `/privacy` to those pages
+- `tools/make_site_assets.py`: regenerates `site/demo.mp4` and the share image `site/og.png`
+
+Preview locally: run `python -m http.server 8765` in the repo root and open `http://localhost:8765/site/index.html`.
+
+**Deploy:** in Vercel, import this GitHub repo, leave the framework as "Other" and the root directory as the repo root, then deploy. Add the custom domain (for example `reelscrubber.bhagwansingh.dev`) under *Settings → Domains*, and create the `CNAME` record Vercel shows at your DNS provider.

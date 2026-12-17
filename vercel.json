@@ -1,0 +1,26 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/site/index.html" },
+    { "source": "/privacy", "destination": "/site/privacy.html" }
+  ],
+  "redirects": [
+    { "source": "/site/index", "destination": "/", "permanent": true },
+    { "source": "/site/privacy", "destination": "/privacy", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/site/demo.mp4",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

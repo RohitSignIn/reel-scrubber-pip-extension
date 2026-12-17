@@ -134,7 +134,11 @@
     if (r.width < MIN_SIZE || r.height < MIN_SIZE) return 0;
     const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
     const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
-    return w > 0 && h > 0 ? w * h : 0;
+    if (w <= 0 || h <= 0) return 0;
+    // A video peeking in at the edge (e.g. under a sticky header) doesn't get the bar:
+    // at least 30% of it (or of the screen, for huge videos) must be visible.
+    const enough = 0.3 * Math.min(r.width * r.height, innerWidth * innerHeight);
+    return w * h >= enough ? w * h : 0;
   }
   function pickVideo() {
     let best = null, bestScore = 0;
