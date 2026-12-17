@@ -10,7 +10,7 @@ A Chrome / Edge extension with two parts:
 1. Download or clone this repository:
 
    ```bash
-   git clone https://github.com/RohitSignIn/youtube-picture-in-picture-extension.git
+   git clone https://github.com/RohitSignIn/reel-scrubber-pip-extension.git
    ```
 
 2. Open `chrome://extensions` (or `edge://extensions`).
@@ -82,4 +82,4 @@ Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are l
 
 ## Links
 
-[LinkedIn](https://www.linkedin.com/in/bhagwan-singh-signin/) · [GitHub](https://github.com/RohitSignIn/youtube-picture-in-picture-extension) · [CodePen](https://codepen.io/RohitSignIn)
+[LinkedIn](https://www.linkedin.com/in/bhagwan-singh-signin/) · [GitHub](https://github.com/RohitSignIn/reel-scrubber-pip-extension) · [CodePen](https://codepen.io/RohitSignIn)
