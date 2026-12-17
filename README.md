@@ -98,3 +98,7 @@ The homepage lives in `site/` and is deployed on Vercel straight from this repo 
 Preview locally: run `python -m http.server 8765` in the repo root and open `http://localhost:8765/site/index.html`.
 
 **Deploy:** in Vercel, import this GitHub repo, leave the framework as "Other" and the root directory as the repo root, then deploy. Add the custom domain (for example `reelscrubber.bhagwansingh.dev`) under *Settings → Domains*, and create the `CNAME` record Vercel shows at your DNS provider.
+
+## License
+
+[MIT](LICENSE) © 2026 Bhagwan Singh
