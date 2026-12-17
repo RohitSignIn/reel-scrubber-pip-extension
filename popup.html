@@ -2,23 +2,100 @@
 <html>
 
 <head>
-  <title>PIP Video ID Setter</title>
+  <meta charset="utf-8">
+  <title>Reel Scrubber &amp; PiP</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 
 <body>
-  <div>
-    <p>Pop out your videos into Picture-in-Picture mode while browsing, Now supporting YouTube, Crunchyroll, Netflix,
-      and Hotstar.<a href="https://github.com/RohitSignIn/youtube-picture-in-picture-extension"
-        target="_blank">Extension Link</a>
-    </p>
-    <button id="pip-btn">OPEN</button>
-    <div class="links">
-      <p><a href="https://www.linkedin.com/in/bhagwan-singh-signin/" target="_blank">LinkedIn</a></p>
-      <p><a href="https://github.com/RohitSignIn/youtube-picture-in-picture-extension" target="_blank">GitHub</a></p>
-      <p><a href="https://codepen.io/RohitSignIn" target="_blank">CodePen</a></p>
+  <header>
+    <img class="logo" src="icons/icon128.png" alt="">
+    <div>
+      <h1>Reel Scrubber &amp; PiP</h1>
+      <p class="sub">Video tools for any site</p>
     </div>
-  </div>
+  </header>
+
+  <section class="card">
+    <button id="pip-btn" class="primary">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+      <span>Picture-in-Picture</span>
+      <kbd>Alt+P</kbd>
+    </button>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2>Playback speed</h2>
+      <span class="value" id="speed-value">–</span>
+    </div>
+    <div class="chips" id="speed-chips">
+      <button data-rate="0.5">0.5x</button>
+      <button data-rate="0.75">0.75x</button>
+      <button data-rate="1">1x</button>
+      <button data-rate="1.25">1.25x</button>
+      <button data-rate="1.5">1.5x</button>
+      <button data-rate="2">2x</button>
+    </div>
+    <p class="muted" id="speed-note">Works on the video in this tab, on any site.</p>
+  </section>
+
+  <section class="card">
+    <h2>Instagram</h2>
+    <label class="toggle">
+      <span>Seek bar on reels &amp; videos</span>
+      <input type="checkbox" id="opt-enabled"><i></i>
+    </label>
+    <label class="toggle">
+      <span>Hide controls while playing</span>
+      <input type="checkbox" id="opt-autoHide"><i></i>
+    </label>
+    <label class="toggle">
+      <span>Keep my speed across reels</span>
+      <input type="checkbox" id="opt-rememberSpeed"><i></i>
+    </label>
+    <label class="toggle">
+      <span>Auto-scroll to the next reel when one ends</span>
+      <input type="checkbox" id="opt-autoNext"><i></i>
+    </label>
+    <label class="toggle">
+      <span>← / → skip</span>
+      <select id="opt-skipStep">
+        <option value="5">5 seconds</option>
+        <option value="10">10 seconds</option>
+        <option value="15">15 seconds</option>
+      </select>
+    </label>
+  </section>
+
+  <details class="card">
+    <summary>Keyboard shortcuts on Instagram</summary>
+    <dl class="keys">
+      <dt><kbd>Space</kbd> <kbd>K</kbd></dt><dd>Play / pause</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Skip back / forward</dd>
+      <dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Skip 10 seconds</dd>
+      <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd>
+      <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Jump to 0%–90%</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Slower / faster</dd>
+      <dt><kbd>\</kbd></dt><dd>Normal speed</dd>
+      <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+      <dt><kbd>P</kbd></dt><dd>Picture-in-Picture</dd>
+      <dt><kbd>S</kbd></dt><dd>Save current frame as PNG</dd>
+      <dt><kbd>C</kbd></dt><dd>Record clip (press again to save)</dd>
+      <dt><kbd>A</kbd></dt><dd>Loop a part: start → end → off</dd>
+      <dt><kbd>N</kbd> <kbd>B</kbd></dt><dd>Next / previous reel</dd>
+      <dt><kbd>R</kbd></dt><dd>Restart</dd>
+    </dl>
+    <p class="muted">In Picture-in-Picture, use ⏮ ⏭ in the PiP window to move between reels.</p>
+  </details>
+
+  <footer>
+    <a href="https://www.linkedin.com/in/bhagwan-singh-signin/" target="_blank">LinkedIn</a>
+    <a href="https://github.com/RohitSignIn/youtube-picture-in-picture-extension" target="_blank">GitHub</a>
+    <a href="https://codepen.io/RohitSignIn" target="_blank">CodePen</a>
+  </footer>
+
   <script src="popup.js"></script>
 </body>
 

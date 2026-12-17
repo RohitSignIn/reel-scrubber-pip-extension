@@ -1,30 +1,40 @@
 {
   "manifest_version": 3,
-  "name": "PictureInPicture",
-  "version": "1.0",
-  "permissions": [
-    "activeTab",
-    "scripting"
-  ],
-  "host_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ],
+  "name": "Reel Scrubber & PiP",
+  "version": "2.0.0",
+  "description": "Picture-in-Picture and speed control for videos on any site, plus a seek bar, shortcuts and frame tools for Instagram reels.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
+    "default_title": "Reel Scrubber & PiP",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    },
     "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-pip": {
+      "suggested_key": { "default": "Alt+P" },
+      "description": "Open / close Picture-in-Picture for the video on this page"
+    }
   },
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "all_frames": true
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
     }
   ]
 }

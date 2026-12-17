@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Reel Scrubber test page</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #0c1014; color: #fff; font-family: sans-serif; }
+  /* Scroll-snap feed like Instagram's reels page */
+  .feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
+  .slot { height: 100%; display: flex; align-items: center; justify-content: center; scroll-snap-align: center; }
+  .reel { position: relative; height: calc(100% - 40px); aspect-ratio: 9 / 16; border-radius: 8px; overflow: hidden; background: #000; }
+  video { width: 100%; height: 100%; object-fit: cover; }
+  .tag { position: absolute; left: 12px; top: 12px; font-weight: bold; text-shadow: 0 1px 3px #000; }
+  .mute { position: absolute; right: 12px; bottom: 12px; width: 32px; height: 32px; border-radius: 50%; background: rgba(0,0,0,.6); border: 0; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <!-- Local stand-in for Instagram reels: three copies of a generated clip, each with a fake mute button.
+       Clicking a reel "opens" it (changes the tab title), so stray clicks are easy to spot. -->
+  <div class="feed" id="feed"></div>
+<script>
+  const LEN = 12000, feed = document.getElementById("feed");
+  const c = Object.assign(document.createElement("canvas"), { width: 360, height: 640 });
+  const ctx = c.getContext("2d");
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: "video/webm" });
+  const chunks = [];
+  rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = () => {
+    const src = URL.createObjectURL(new Blob(chunks, { type: "video/webm" }));
+    ["Reel 1", "Reel 2", "Reel 3"].forEach((name, i) => {
+      const slot = document.createElement("div");
+      slot.className = "slot";
+      slot.innerHTML = `<div class="reel" onclick="document.title='OPENED ${name}'">
+          <video loop playsinline muted style="filter:hue-rotate(${i * 120}deg)"></video>
+          <span class="tag">${name}</span>
+          <button class="mute" aria-label="Toggle audio" onclick="event.stopPropagation(); const v=this.parentNode.querySelector('video'); v.muted=!v.muted">🔇</button>
+        </div>`;
+      feed.append(slot);
+      const v = slot.querySelector("video");
+      v.src = src;
+      // MediaRecorder webm has no duration; seeking far forces the browser to compute it.
+      v.addEventListener("loadedmetadata", () => {
+        if (v.duration === Infinity) { v.currentTime = 1e9; v.addEventListener("seeked", () => { v.currentTime = 0; if (i === 0) v.play(); }, { once: true }); }
+        else if (i === 0) v.play();
+      }, { once: true });
+    });
+    // Like Instagram: play the reel in view, pause the others.
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target.querySelector("video");
+      e.isIntersecting ? v.play().catch(() => {}) : v.pause();
+    }), { root: feed, threshold: 0.6 });
+    feed.querySelectorAll(".slot").forEach((s) => io.observe(s));
+  };
+  const start = performance.now();
+  rec.start();
+  const timer = setInterval(() => {
+    const t = performance.now() - start;
+    ctx.fillStyle = `hsl(${(t / LEN) * 300}, 60%, 35%)`;
+    ctx.fillRect(0, 0, 360, 640);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 64px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText((t / 1000).toFixed(1) + "s", 180, 330);
+    if (t >= LEN) { clearInterval(timer); rec.stop(); }
+  }, 33);
+</script>
+<script>
+  // Stand-in for chrome.storage.sync so popup settings can be tried here:
+  // chrome.storage.sync.set({ autoNext: true })
+  (() => {
+    const data = {}, listeners = [];
+    window.chrome = window.chrome || {};
+    chrome.storage = {
+      sync: {
+        get: async (defaults) => ({ ...defaults, ...data }),
+        set: async (patch) => {
+          Object.assign(data, patch);
+          const changes = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { newValue: v }]));
+          listeners.forEach((fn) => fn(changes, "sync"));
+        },
+      },
+      onChanged: { addListener: (fn) => listeners.push(fn) },
+    };
+  })();
+</script>
+<script src="../content.js"></script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+/* ===== Reel Scrubber — familiar video-player look ===== */
+.rs-bar, .rs-fx {
+  --rs-red: #ff0000;
+  --rs-font: Roboto, "Segoe UI", Arial, sans-serif;
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  color: #fff;
+  font-family: var(--rs-font);
+  user-select: none;
+}
+.rs-hidden { display: none !important; }
+
+/* ---------- control bar ---------- */
+.rs-bar {
+  display: flex;
+  flex-direction: column;
+  /* right padding leaves Instagram's mute button uncovered */
+  padding: 0 60px 4px 12px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;               /* only the controls themselves catch clicks */
+  transition: padding 0.2s, background 0.2s;
+}
+/* the whole controls row catches clicks, so a near-miss between buttons never opens the reel */
+.rs-track, .rs-row, .rs-btn { pointer-events: auto; }
+
+/* mini mode: just a thin red line across the bottom, everything clickable passes through */
+.rs-bar.rs-mini { padding: 0; background: transparent; }
+.rs-bar.rs-mini .rs-row { display: none; }
+.rs-bar.rs-mini .rs-track { pointer-events: none; height: 3px; }
+.rs-bar.rs-mini .rs-rail { top: auto; bottom: 0; transform: none; height: 3px; border-radius: 0; }
+
+/* ---------- progress track ---------- */
+.rs-track {
+  position: relative;
+  height: 16px;
+  cursor: pointer;
+  touch-action: none;
+}
+.rs-rail {
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2);
+  transition: height 0.1s cubic-bezier(0.4, 0, 1, 1);
+}
+.rs-buffer, .rs-fill { position: absolute; left: 0; top: 0; bottom: 0; }
+.rs-buffer { background: rgba(255, 255, 255, 0.4); }
+.rs-fill { background: var(--rs-red); }
+.rs-track:hover .rs-rail, .rs-dragging .rs-rail { height: 5px; }
+
+.rs-thumb {
+  position: absolute;
+  top: 50%;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--rs-red);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.1s cubic-bezier(0, 0, 0.2, 1);
+}
+.rs-bar:not(.rs-mini):hover .rs-thumb, .rs-dragging .rs-thumb { transform: translate(-50%, -50%) scale(1); }
+
+.rs-tip {
+  position: absolute;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(28, 28, 28, 0.9);
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.rs-track:hover .rs-tip, .rs-dragging .rs-tip { opacity: 1; }
+
+/* ---------- buttons row ---------- */
+.rs-row {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  gap: 2px;
+}
+.rs-spacer { flex: 1; }
+.rs-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 6px;
+  cursor: pointer;
+  color: #fff;
+  font: 500 13px var(--rs-font);
+  pointer-events: auto;               /* must come after `all: unset`, which would inherit the bar's `none` */
+  opacity: 0.9;
+  transition: opacity 0.1s;
+}
+.rs-btn:hover { opacity: 1; }
+.rs-btn svg { width: 24px; height: 24px; fill: currentColor; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5)); }
+.rs-btn svg text { font: 700 7px var(--rs-font); fill: currentColor; }
+.rs-time {
+  padding: 0 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+.rs-speed { font-weight: 600; }
+.rs-btn svg path { transition: fill 0.15s; }
+.rs-pip.rs-on { color: var(--rs-red); opacity: 1; }
+
+/* ---------- effects layer ---------- */
+.rs-fx { pointer-events: none; overflow: hidden; }
+
+/* center play/pause bubble that grows and fades */
+.rs-bezel {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 52px; height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0;
+}
+.rs-bezel svg { width: 34px; height: 34px; fill: #fff; }
+.rs-bezel.rs-animate { animation: rs-bezel 0.5s linear both; }
+@keyframes rs-bezel {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0; transform: scale(2); }
+}
+
+/* top-center pill for speed, volume, frame step… */
+.rs-pill {
+  position: absolute;
+  left: 50%; top: 10%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: 16px; font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.rs-pill.rs-show { opacity: 1; transition: none; }
+
+/* side seek indicator: soft half-circle with three running arrows */
+.rs-seek {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 40%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.rs-seek-left  { left: 0;  border-radius: 0 50% 50% 0 / 0 50% 50% 0; background: radial-gradient(ellipse at left,  rgba(255,255,255,0.18), rgba(255,255,255,0.04) 70%, transparent); }
+.rs-seek-right { right: 0; border-radius: 50% 0 0 50% / 50% 0 0 50%; background: radial-gradient(ellipse at right, rgba(255,255,255,0.18), rgba(255,255,255,0.04) 70%, transparent); }
+.rs-seek.rs-show { opacity: 1; transition: none; }
+.rs-seek-text { font-size: 14px; font-weight: 500; text-shadow: 0 0 4px rgba(0, 0, 0, 0.6); }
+
+.rs-arrows { display: flex; gap: 2px; }
+.rs-arrows svg { width: 12px; height: 14px; fill: #fff; opacity: 0.2; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5)); }
+.rs-seek-left .rs-arrows { transform: scaleX(-1); }   /* arrows point left */
+.rs-seek.rs-show .rs-arrows svg { animation: rs-arrow 0.75s linear infinite; }
+.rs-seek.rs-show .rs-arrows svg:nth-child(2) { animation-delay: 0.15s; }
+.rs-seek.rs-show .rs-arrows svg:nth-child(3) { animation-delay: 0.3s; }
+@keyframes rs-arrow {
+  0%, 100% { opacity: 0.2; }
+  30%      { opacity: 1; }
+}
+
+/* ---------- speed panel ---------- */
+.rs-menu {
+  --rs-red: #ff0000;
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  padding: 8px 14px 16px;
+  border-radius: 12px;
+  background: rgba(28, 28, 28, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-family: Roboto, "Segoe UI", Arial, sans-serif;
+  user-select: none;
+  animation: rs-menu-in 0.12s ease-out;
+}
+@keyframes rs-menu-in { from { opacity: 0; transform: translateY(6px); } }
+.rs-menu button { all: unset; box-sizing: border-box; cursor: pointer; color: #fff; }
+
+.rs-menu-head {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 -14px 12px;
+  padding: 0 8px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 14px; font-weight: 500;
+}
+.rs-menu-close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.rs-menu-close:hover { background: rgba(255, 255, 255, 0.1); }
+.rs-menu-close svg { width: 22px; height: 22px; fill: #fff; }
+
+.rs-menu-value { text-align: center; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+
+.rs-menu-slider { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.rs-menu .rs-round {
+  display: grid !important; place-items: center;
+  flex: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 20px !important; line-height: 1;
+}
+.rs-menu .rs-round:hover { background: rgba(255, 255, 255, 0.22); }
+
+.rs-menu input[type="range"] {
+  --rs-pct: 20%;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.rs-menu input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff var(--rs-pct), rgba(255, 255, 255, 0.3) var(--rs-pct));
+}
+.rs-menu input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s;
+}
+.rs-menu input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.2); }
+.rs-menu input[type="range"]:focus-visible { outline: none; }
+.rs-menu input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--rs-red); outline-offset: 2px; }
+
+.rs-menu-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 6px; }
+.rs-menu-chips button {
+  position: relative;
+  padding: 8px 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  text-align: center;
+  font: 500 13px Roboto, "Segoe UI", Arial, sans-serif;
+  transition: background 0.12s;
+}
+.rs-menu-chips button:hover { background: rgba(255, 255, 255, 0.2); }
+.rs-menu-chips button.rs-active { background: #fff; color: #0f0f0f; }
+.rs-menu-chips small {
+  position: absolute; left: 0; right: 0; top: 100%;
+  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 10px; font-weight: 400;
+}
+.rs-menu-chips:has(small) { margin-bottom: 14px; }
+.rs-speed[aria-expanded="true"] { background: rgba(255, 255, 255, 0.15); border-radius: 6px; }
+
+/* ---------- A-B loop marker ---------- */
+.rs-ab {
+  display: none;
+  position: absolute; top: -2px; bottom: -2px;
+  min-width: 2px;
+  border-left: 2px solid #ffd400;
+  border-right: 2px solid #ffd400;
+  background: rgba(255, 212, 0, 0.35);
+  pointer-events: none;
+}
+.rs-mini .rs-ab { top: 0; bottom: 0; }
+
+/* ---------- clip recorder ---------- */
+.rs-rec { gap: 4px; }
+.rs-rec.rs-on { color: var(--rs-red); opacity: 1; }
+.rs-rec.rs-on svg circle { animation: rs-blink 1s steps(1) infinite; }
+.rs-rec-time { font: 500 12px var(--rs-font); font-variant-numeric: tabular-nums; }
+.rs-rec-time:empty { display: none; }
+@keyframes rs-blink { 50% { opacity: 0.2; } }
+
+/* narrow reels: drop the skip buttons (keys still work) so everything fits */
+.rs-compact .rs-back, .rs-compact .rs-fwd { display: none; }
+.rs-compact .rs-btn { min-width: 32px; padding: 0 4px; }
+
+/* icons never get squeezed on narrow reels; the time text gives way instead */
+.rs-btn svg { flex: none; }
+.rs-time { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; }
+.rs-spacer { min-width: 0; }
+.rs-compact .rs-time { padding: 0 4px; font-size: 12px; }
+.rs-compact.rs-recording .rs-of { display: none; }

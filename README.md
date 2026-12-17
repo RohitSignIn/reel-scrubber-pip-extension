@@ -1,39 +1,85 @@
-# 🎬 Picture-in-Picture Extension
+# 🎬 Reel Scrubber & PiP
 
-A simple browser extension to open videos in **Picture-in-Picture (PiP) mode** on platforms like **YouTube, Netflix, Hotstar, Crunchyroll**, and more.
+A Chrome / Edge extension with two parts:
 
----
+- **Picture-in-Picture and speed control on any site:** YouTube, Instagram, Netflix, Hotstar, Crunchyroll and most other video sites.
+- **A full seek bar for Instagram reels:** drag to any moment, skip, step frame by frame, change speed, save frames.
 
-## 📥 Installation
+## 📥 Install
 
-1. **Download or Clone** this repository:
+1. Download or clone this repository:
 
-   ```arduino
-   git clone https://github.com/your-username/pip-extension.git
+   ```bash
+   git clone https://github.com/RohitSignIn/youtube-picture-in-picture-extension.git
    ```
 
-2. **Open Chrome** (or any Chromium-based browser).
+2. Open `chrome://extensions` (or `edge://extensions`).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and pick the cloned folder.
+5. Pin the extension to the toolbar, then refresh any open Instagram tab.
 
-3. **In the address bar**, go to:
+## ▶️ Picture-in-Picture (any site)
 
-   ```
-   chrome://extensions/
-   ```
+- Click the extension icon and press **Picture-in-Picture**. Press it again to close.
+- Or press **Alt + P** on any page. You can change this shortcut at `chrome://extensions/shortcuts`.
+- The popup also has **playback speed** buttons (0.5x–2x) for the video in the current tab.
 
-4. Enable Developer mode (toggle in the top-right).
+## 📱 Instagram seek bar
 
-5. Click Load unpacked and select the folder where this extension is stored.
+Move the mouse over a reel to see the controls. While the reel plays they shrink to a thin red progress line.
 
-6. Pin the extension to your browser toolbar for quick access.
+- Drag or click the bar to jump; hover to see the time
+- Play/pause, back/forward (5, 10 or 15s, set in the popup), save frame, Picture-in-Picture
+- Click the speed (e.g. `1.25x`) to open the **speed panel**: a slider from 0.25x to 4x, − / + in 0.05 steps, and quick picks 0.5 · 1.0 · 1.25 · 1.5 · 2.0 · 3.0. Click outside or press Esc to close.
+- Instagram's own mute button stays clickable
 
-## ▶️ How to Use
+| Key | Action |
+|---|---|
+| Space or K | Play / pause |
+| ← / → | Skip back / forward (Shift = 1s) |
+| J / L | Skip 10s |
+| , / . | Previous / next frame (pauses) |
+| 0–9 | Jump to 0%–90% |
+| [ / ] or < / > | Slower / faster |
+| \ | Normal speed |
+| M | Mute / unmute |
+| P | Picture-in-Picture |
+| S | Save the current frame as PNG |
+| C | Record a clip; press again to stop and save it (.webm) |
+| A | Loop a part: 1st press = start, 2nd = end, 3rd = off |
+| N / B | Next / previous reel |
+| R | Restart |
 
-1. Open any video on YouTube, Netflix, Hotstar, Crunchyroll, or other supported websites.
+### Clips, loops and PiP
+- **Record clip** (● button or C): records what plays, picture and sound, and saves it as a `.webm` file when you stop. Instagram streams reels in pieces, so there's no original file to grab; this works like a screen recording of just the reel. Sound is only captured if the reel isn't muted. Please respect creators' rights when you save or share clips.
+- **A-B loop**: the looped part shows in yellow on the progress bar, which is handy for dance moves or tutorial steps.
+- **Picture-in-Picture**: the PiP window gets ⏮ ⏭ buttons to move to the previous/next reel without going back to the tab.
+- **Auto-scroll** (popup setting): when a reel finishes, it moves to the next one. Good with PiP.
 
-2. Click the extension icon in your browser toolbar.
+Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are left to Instagram for next/previous reel.
 
-3. Press the "Open in PiP" button.
+### Settings (in the popup)
 
-4. The video will open in a floating Picture-in-Picture window 🖥️🎥.
+- Turn the seek bar on/off
+- Keep controls visible instead of auto-hiding
+- Keep your chosen speed across reels
+- Auto-scroll to the next reel when one ends
+- Skip length for ← / →
 
-5. Continue working while your video stays on top of all windows.
+## 🧪 Local test page
+
+`test/test.html` is a scrolling feed of three test reels (a 12-second clip drawn in the page) with fake mute buttons, so you can try the bar, next/previous reel and auto-scroll without Instagram. Serve the folder (`python -m http.server 8765`) and open `http://localhost:8765/test/test.html`.
+
+## Project layout
+
+| File | What it does |
+|---|---|
+| `manifest.json` | Extension settings, permissions and the Alt+P shortcut |
+| `content.js` / `styles.css` | Instagram seek bar, speed panel, shortcuts, clips, loop, PiP reel buttons |
+| `background.js` / `pip.js` | Picture-in-Picture and speed control for any site |
+| `popup.html` / `popup.css` / `popup.js` | Toolbar popup |
+| `icons/` | Extension icons; redraw them with `python tools/make_icons.py` |
+
+## Links
+
+[LinkedIn](https://www.linkedin.com/in/bhagwan-singh-signin/) · [GitHub](https://github.com/RohitSignIn/youtube-picture-in-picture-extension) · [CodePen](https://codepen.io/RohitSignIn)
