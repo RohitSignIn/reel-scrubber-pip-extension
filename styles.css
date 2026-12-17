@@ -298,4 +298,4 @@
 .rs-time { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: clip; }
 .rs-spacer { min-width: 0; }
 .rs-compact .rs-time { padding: 0 4px; font-size: 12px; }
-.rs-compact.rs-recording .rs-of { display: none; }
+.rs-narrow.rs-recording .rs-of { display: none; }

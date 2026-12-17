@@ -208,6 +208,7 @@
       abEl.style.display = "none";
     }
     bar.classList.toggle("rs-compact", bar.clientWidth < 400);
+    bar.classList.toggle("rs-narrow", bar.clientWidth < 480); // room for the recording timer
 
     // Full controls while hovering the video, paused, or dragging; otherwise a thin progress line.
     const inside = mouse.x >= r.left && mouse.x <= r.right && mouse.y >= r.top && mouse.y <= r.bottom;

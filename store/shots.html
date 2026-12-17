@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store images</title>
+<!-- Chrome Web Store screenshots and promo tiles. Rendered by tools/build_store.mjs: ?s=<scene>.
+     The seek bar, speed panel and popup in these images are the real extension UI, not drawings. -->
+<link rel="stylesheet" href="/styles.css">
+<style>
+  :root {
+    --red: #ff1744; --orange: #ff6a00; --grad: linear-gradient(135deg, var(--red), var(--orange));
+    --text: #f4f4f5; --muted: #a1a1aa; --line: #2a2a30;
+    font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    color: var(--text);
+    background:
+      radial-gradient(900px 600px at 85% 20%, rgba(255, 60, 40, .28), transparent 60%),
+      radial-gradient(700px 500px at 0% 100%, rgba(255, 106, 0, .12), transparent 60%),
+      #0b0b0c;
+    -webkit-font-smoothing: antialiased;
+  }
+  .scene { display: none; position: absolute; inset: 0; }
+  .scene.on { display: block; }
+
+  /* ----- shared screenshot layout: text left, reel right ----- */
+  .copy { position: absolute; left: 88px; top: 50%; transform: translateY(-50%); width: 560px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; color: #e4e4e7; margin-bottom: 34px; }
+  .brand img { width: 40px; height: 40px; }
+  h1 { font-size: 56px; line-height: 1.08; letter-spacing: -.02em; margin: 0 0 22px; font-weight: 800; }
+  h1 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 22px; line-height: 1.5; color: #c4c4cc; margin: 0 0 30px; }
+  ul.points { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+  ul.points li { display: flex; gap: 14px; align-items: center; font-size: 19px; color: #e4e4e7; }
+  ul.points li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--grad); flex: none; }
+  kbd {
+    font: 600 .82em/1 system-ui, "Segoe UI", sans-serif; padding: 5px 9px; border-radius: 7px;
+    background: #23232a; border: 1px solid #3a3a42; border-bottom-width: 3px; color: #fff;
+  }
+
+  .reel {
+    position: absolute; right: 150px; top: 50%; transform: translateY(-50%);
+    width: 414px; height: 736px; border-radius: 16px; overflow: hidden; background: #000;
+    box-shadow: 0 40px 90px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08);
+  }
+  .reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ----- PiP scene: the toolbar popup next to a floating Picture-in-Picture window ----- */
+  .label { position: absolute; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  iframe.popup {
+    position: absolute; left: 590px; top: 110px; width: 320px; border: 0; border-radius: 14px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .1); background: #111;
+  }
+  .pipwin {
+    position: absolute; left: 950px; top: 150px; width: 280px; height: 498px; border-radius: 12px; overflow: hidden; background: #000;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .16);
+  }
+  .pipwin video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pipwin .shade { position: absolute; inset: 0; background: rgba(0, 0, 0, .28); }
+  .pipwin .ctl { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; gap: 30px; }
+  .pipwin .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; }
+  .pipwin svg { fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
+
+  /* ----- shortcuts scene ----- */
+  .keys-head { position: absolute; left: 88px; right: 88px; top: 76px; }
+  .keys-head h1 { font-size: 50px; margin-bottom: 12px; }
+  .grid {
+    position: absolute; left: 88px; right: 88px; top: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+  }
+  .grid div {
+    background: rgba(255, 255, 255, .04); border: 1px solid var(--line); border-radius: 14px; padding: 26px 24px;
+    font-size: 20px; color: #d4d4d8; display: flex; flex-direction: column; gap: 16px;
+  }
+  .grid div span { display: flex; gap: 6px; align-items: center; font-size: 20px; }
+
+  /* ----- promo tiles ----- */
+  .tile { display: flex; align-items: center; height: 100%; }
+  #promo .tile { padding: 0 32px; gap: 22px; }
+  #promo img { width: 96px; height: 96px; flex: none; }
+  #promo h2 { margin: 0 0 10px; font-size: 27px; white-space: nowrap; line-height: 1.1; font-weight: 800; }
+  #promo p { margin: 0; font-size: 17px; line-height: 1.4; color: #d4d4d8; }
+  #marquee .copy { left: 96px; width: 640px; }
+  #marquee h1 { font-size: 62px; }
+  #marquee .reel { right: 170px; width: 270px; height: 480px; border-radius: 22px; }
+</style>
+</head>
+<body>
+
+<section class="scene" id="seek">
+  <div class="copy">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1>Drag to <em>any moment</em> of a reel</h1>
+    <p class="lead">A real seek bar for Instagram reels on the web, with a time preview as you hover.</p>
+    <ul class="points">
+      <li>Skip 5 seconds with <kbd>←</kbd> <kbd>→</kbd> or 10 with <kbd>J</kbd> <kbd>L</kbd></li>
+      <li>Step frame by frame with <kbd>,</kbd> <kbd>.</kbd></li>
+      <li>Instagram's own buttons keep working</li>
+    </ul>
+  </div>
+  <div class="reel"><video muted playsinline preload="auto" src="/site/demo.mp4"></video></div>
+</section>
+
+<section class="scene" id="speed">
+  <div class="copy">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1>Any speed from <em>0.25×</em> to <em>4×</em></h1>
+    <p class="lead">Slow a reel down to learn a move, or speed through a long one.</p>
+    <ul class="points">
+      <li>Slider, fine − / + steps and one-tap presets</li>
+      <li><kbd>[</kbd> <kbd>]</kbd> to change speed, <kbd>\</kbd> for normal</li>
+      <li>Optionally keeps your speed for the next reel</li>
+    </ul>
+  </div>
+  <div class="reel"><video muted playsinline preload="auto" src="/site/demo.mp4"></video></div>
+</section>
+
+<section class="scene" id="pip">
+  <div class="copy" style="width: 450px">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1 style="font-size: 50px">Picture-in-Picture on <em>any site</em></h1>
+    <p class="lead">Pop a video into a floating window and keep watching while you work.</p>
+    <ul class="points">
+      <li>One click on the toolbar, or <kbd>Alt</kbd>+<kbd>P</kbd></li>
+      <li>Speed control for any video</li>
+      <li>Next / previous reel inside PiP</li>
+    </ul>
+  </div>
+  <div class="label" style="left: 590px; top: 78px">Toolbar popup</div>
+  <iframe class="popup" src="/popup.html" title="Extension popup"></iframe>
+  <div class="label" style="left: 950px; top: 118px">Floating window</div>
+  <div class="pipwin">
+    <video muted playsinline preload="auto" src="/site/demo.mp4"></video>
+    <div class="shade"></div>
+    <div class="top">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7zM14 3v2h3.6l-9.8 9.8 1.4 1.4L19 6.4V10h2V3h-7z"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+    </div>
+    <div class="ctl">
+      <svg width="38" height="38" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      <svg width="38" height="38" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      <svg width="38" height="38" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="clips">
+  <div class="copy">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1>Save frames, record clips, <em>loop a part</em></h1>
+    <p class="lead">Keep the exact moment you want, or repeat a tricky bit until you've got it.</p>
+    <ul class="points">
+      <li><kbd>S</kbd> saves the current frame as a PNG</li>
+      <li><kbd>C</kbd> records what plays, with sound</li>
+      <li><kbd>A</kbd> marks a start and an end to loop</li>
+    </ul>
+  </div>
+  <div class="reel"><video muted playsinline preload="auto" src="/site/demo.mp4"></video></div>
+</section>
+
+<section class="scene" id="keys">
+  <div class="keys-head">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1>Shortcuts you <em>already know</em></h1>
+    <p class="lead">The same keys as the big video players, now on Instagram reels.</p>
+  </div>
+  <div class="grid">
+    <div><span><kbd>Space</kbd> <kbd>K</kbd></span>Play / pause</div>
+    <div><span><kbd>←</kbd> <kbd>→</kbd></span>Back / forward 5 s</div>
+    <div><span><kbd>J</kbd> <kbd>L</kbd></span>Back / forward 10 s</div>
+    <div><span><kbd>,</kbd> <kbd>.</kbd></span>Previous / next frame</div>
+    <div><span><kbd>[</kbd> <kbd>]</kbd></span>Slower / faster</div>
+    <div><span><kbd>0</kbd> – <kbd>9</kbd></span>Jump to 0% – 90%</div>
+    <div><span><kbd>N</kbd> <kbd>B</kbd></span>Next / previous reel</div>
+    <div><span><kbd>S</kbd> <kbd>C</kbd> <kbd>A</kbd></span>Frame · clip · loop</div>
+    <div><span><kbd>P</kbd> <kbd>Alt</kbd>+<kbd>P</kbd></span>Picture-in-Picture</div>
+  </div>
+</section>
+
+<section class="scene" id="promo">
+  <div class="tile">
+    <img src="/icons/icon128.png" alt="">
+    <div><h2>Reel Scrubber &amp; PiP</h2><p>Seek bar, speed control and Picture-in-Picture for reels</p></div>
+  </div>
+</section>
+
+<section class="scene" id="marquee">
+  <div class="copy">
+    <div class="brand"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+    <h1>Scrub, slow down and pop out <em>any reel</em></h1>
+    <p class="lead">Seek bar, speed control, frame stepping, clips and loops, plus Picture-in-Picture on any site.</p>
+  </div>
+  <div class="reel"><video muted playsinline preload="auto" src="/site/demo.mp4"></video></div>
+</section>
+
+<script>
+(async () => {
+  const scene = new URLSearchParams(location.search).get("s") || "seek";
+  const root = document.getElementById(scene);
+  root.classList.add("on");
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const vids = [...root.querySelectorAll("video")];
+
+  // Every video paused on a chosen frame (paused keeps the extension's controls on screen).
+  const at = (v, t) => new Promise((res) => {
+    const go = () => { v.pause(); v.currentTime = t; v.addEventListener("seeked", () => res(), { once: true }); };
+    v.readyState >= 1 ? go() : v.addEventListener("loadedmetadata", go, { once: true });
+  });
+  const key = (k) => document.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const loadExtension = () => new Promise((res) => {
+    const s = document.createElement("script");
+    s.src = "/content.js"; s.onload = res; document.body.append(s);
+  });
+
+  if (scene === "pip") {
+    await Promise.all(vids.map((v, i) => at(v, i ? 7.6 : 7.4)));
+    const f = root.querySelector("iframe");
+    await new Promise((r) => (f.contentDocument?.readyState === "complete" ? r() : f.addEventListener("load", r, { once: true })));
+    await sleep(400);
+    f.style.height = f.contentDocument.documentElement.scrollHeight + "px";
+  } else if (vids.length) {
+    await at(vids[0], scene === "marquee" ? 6.2 : scene === "speed" ? 4.3 : 6.4);
+    await loadExtension();
+    await sleep(500);
+    if (scene === "seek" || scene === "marquee") {
+      const t = document.querySelector(".rs-track").getBoundingClientRect();
+      window.__hover = { x: Math.round(t.left + t.width * 0.72), y: Math.round(t.top + t.height / 2) };
+    }
+    if (scene === "speed") {
+      document.querySelector(".rs-speed").click();
+      await sleep(200);
+      document.querySelector('.rs-menu [data-rate="1.5"]').click();
+      vids[0].pause();
+    }
+    if (scene === "clips") {
+      const v = vids[0];
+      await at(v, 2.5); key("a");
+      await at(v, 9.5); key("a");
+      await at(v, 6.1);
+      key("c");                       // start a clip recording
+      await sleep(2300);
+      v.pause();
+      key("s");                       // save a frame: shows the "Frame saved" pill
+    }
+  }
+  await sleep(300);
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

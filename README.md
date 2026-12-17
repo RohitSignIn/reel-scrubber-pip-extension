@@ -81,6 +81,7 @@ Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are l
 | `background.js` / `pip.js` | Picture-in-Picture and speed control for any site |
 | `popup.html` / `popup.css` / `popup.js` | Toolbar popup |
 | `icons/` | Extension icons; redraw them with `python tools/make_icons.py` |
+| `store/` | Chrome Web Store kit: listing text (`LISTING.md`), screenshots and promo tiles in `store/images/`. Rebuild the zip and images with `node tools/build_store.mjs` |
 
 ## Links
 
