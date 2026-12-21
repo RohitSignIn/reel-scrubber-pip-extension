@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Keep playing in PiP — test</title>
+<!-- Same order as on Instagram: keep-playing.js runs before the page's own code. -->
+<script src="/keep-playing.js"></script>
+<style>body { background: #111; color: #eee; font: 15px system-ui; padding: 20px; } video { width: 270px; }</style>
+</head>
+<body>
+<p>The page below pauses its video when the tab is hidden or the window loses focus, like Instagram.
+Add <code>?pip=1</code> to pretend the video is in Picture-in-Picture, then switch tabs and come back.</p>
+<video id="v" src="/site/demo.mp4" muted loop playsinline autoplay></video>
+<script>{ const s = new URLSearchParams(location.search).get("src"); if (s) document.getElementById("v").src = s; }</script>
+<pre id="log"></pre>
+<script>
+  const v = document.getElementById("v");
+  const log = (m) => { document.getElementById("log").textContent += `${new Date().toLocaleTimeString()} ${m}\n`; };
+  window.events = [];
+  const note = (m) => { window.events.push(m); log(m); };
+
+  // Fake "in Picture-in-Picture" (the test browser can't open a real PiP window).
+  if (new URLSearchParams(location.search).has("pip")) {
+    Object.defineProperty(document, "pictureInPictureElement", { configurable: true, get: () => v });
+  }
+
+  // ?sound=1 plays with sound: Chrome itself pauses muted videos in background tabs to save power.
+  if (new URLSearchParams(location.search).has("sound")) v.muted = false;
+
+  // ?passive=1 leaves out the Instagram-like pausing below, to see what the browser does by itself.
+  const passive = new URLSearchParams(location.search).has("passive");
+
+  // What Instagram-like sites do.
+  if (!passive) document.addEventListener("visibilitychange", () => {
+    note(`page saw visibilitychange (hidden=${document.hidden})`);
+    if (document.hidden) v.pause();
+  });
+  if (!passive) window.addEventListener("blur", () => { note("page saw blur"); v.pause(); });
+  // A direct pause call while hidden, the "last line of defence" case.
+  if (!passive) setInterval(() => { if (document.visibilityState === "hidden" || !document.hasFocus()) v.pause(); }, 1000);
+  v.addEventListener("pause", () => note("video paused"));
+</script>
+</body>
+</html>

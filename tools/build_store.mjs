@@ -16,7 +16,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- 1. extension zip ----------
 const PACKAGE = [
-  "manifest.json", "background.js", "content.js", "styles.css", "pip.js",
+  "manifest.json", "background.js", "content.js", "styles.css", "keep-playing.js", "pip.js",
+  "youtube.js", "youtube.css", "auto-pip.js", "media-control.js", "pip-window.js",
   "popup.html", "popup.css", "popup.js", "LICENSE",
   "icons/icon16.png", "icons/icon32.png", "icons/icon48.png", "icons/icon128.png",
 ];

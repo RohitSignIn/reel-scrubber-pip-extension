@@ -17,5 +17,23 @@
     onChanged: { addListener: (fn) => listeners.push(fn) },
   };
   c.runtime = { sendMessage: async (m) => (m.type === "speed" ? { rate: m.rate ?? 1.5 } : { result: "entered" }) };
-  c.tabs = { query: async () => [{ id: 1 }] };
+  // A YouTube tab playing music in the background, for the "Playing now" list.
+  const music = {
+    id: 2, index: 3, windowId: 10, audible: true, mutedInfo: { muted: false },
+    title: "Lo-fi beats to study to", url: "https://www.youtube.com/watch",
+    favIconUrl: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="12" y="2" rx="3" fill="#ff0033"/><path d="M6.5 5.5v5l4-2.5z" fill="#fff"/></svg>'),
+  };
+  const noop = { addListener() {} };
+  c.tabs = {
+    query: async (q) => (q && q.audible ? [music] : [{ id: 1, windowId: 10 }]),
+    get: async () => music,
+    update: async () => music,
+    onUpdated: noop,
+    onRemoved: noop,
+  };
+  c.windows = { getAll: async () => [{ id: 10 }], update: async () => {} };
+  c.alarms = { get: async () => null };
+  c.permissions = { contains: async () => true, request: async () => true };
+  c.storage.session = { get: async () => ({}), set: async () => {}, remove: async () => {} };
+  c.action = { setBadgeText() {}, setTitle() {} };
 })();

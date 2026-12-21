@@ -2,8 +2,11 @@
 
 A Chrome / Edge extension with two parts:
 
-- **Picture-in-Picture and speed control on any site:** YouTube, Instagram, Netflix, Hotstar, Crunchyroll and most other video sites.
+- **Picture-in-Picture and speed control on any site:** YouTube, Instagram, Netflix, Hotstar, Crunchyroll and most other video sites, in a floating window with full player controls (seek bar, speed menu, volume, loop and more).
+- **Auto Picture-in-Picture:** leave a YouTube or Instagram tab while a video plays and it pops out by itself.
+- **Which tab is playing?** See, pause or mute every tab playing sound, and set a sleep timer.
 - **A full seek bar for Instagram reels:** drag to any moment, skip, step frame by frame, change speed, save frames.
+- **YouTube loops:** a loop button for the whole video and an A-B loop for a part, plus next / previous and auto-next in Picture-in-Picture.
 
 🌐 **Website & live demo:** https://reelscrubber.bhagwansingh.dev · [Privacy policy](https://reelscrubber.bhagwansingh.dev/privacy)
 
@@ -22,9 +25,23 @@ A Chrome / Edge extension with two parts:
 
 ## ▶️ Picture-in-Picture (any site)
 
-- Click the extension icon and press **Picture-in-Picture**. Press it again to close.
-- Or press **Alt + P** on any page. You can change this shortcut at `chrome://extensions/shortcuts`.
-- The popup also has **playback speed** buttons (0.5x–2x) for the video in the current tab.
+- Two kinds, both one click away in the popup:
+  - **Advanced PiP**: our floating window that works like a full player (below).
+  - **Standard PiP**: Chrome's own simple window.
+- Press the same button again to close. **Alt + P** opens the kind picked in the popup's ⚙ Settings under *Alt+P opens* (Standard by default); a second shortcut for the other kind can be set at `chrome://extensions/shortcuts` ("Open / close the other kind of Picture-in-Picture").
+- **Advanced PiP is a full player** (like YouTube's): seek bar with hover time and buffered part, play/pause, ±10 s, ⏮ ⏭ on YouTube, volume slider, time (click for time left), the video's title, and a ⚙ settings menu with **playback speed** (slider, − / + and presets from 0.25x to 3x), **loop**, **fill the window**, **captions** (when the video has them) **save frame as picture** and **switch to standard PiP**. Double-click the left / right side to skip 10 s, scroll to change the volume, and use YouTube's keys: Space / K, J / L, ← →, ↑ ↓, M, < >, 0–9, C, F, Shift+N / Shift+P, and , . for frames while paused. On Netflix, Prime Video and other copy-protected players, and on Instagram, Chrome's standard PiP window is used instead (on Instagram, Advanced PiP is still there from the popup button).
+- **Auto Picture-in-Picture** on YouTube and Instagram (the **Auto PiP** switch right under the PiP buttons in the popup, on by default): switch to another tab while a video plays with sound and it pops into PiP; come back and it returns. This uses Chrome's own automatic PiP, so Chrome decides when it may open and may ask you once.
+- The popup also has **playback speed** buttons (0.5x–2x) for the video in the current tab, and **Alt + .** / **Alt + ,** change the speed on any page (the new speed shows on the toolbar icon).
+- If Alt+P can't open Picture-in-Picture on a site (some, like Netflix, only allow it after a click), the popup opens with the reason and the button ready: one click finishes it.
+- Some sites (e.g. Crunchyroll, or videos embedded on blogs) play the video inside a player from another site. The first time, the popup shows **Allow embedded players**; click it once and Chrome asks for access to all sites. This access is optional and is never asked for at install.
+
+## 🔊 Which tab is playing?
+
+- The popup's **Playing now** list shows every tab that is playing sound, in any window.
+- Click a tab to go to it, or pause ⏸ / mute 🔇 it from the popup. Sites the extension can't reach are muted instead of paused.
+- **Alt + Shift + M** jumps to the playing tab; press it again for the next one.
+- **Sleep timer** (15 min – 2 hours): when it runs out, everything playing is paused (or muted where the extension can't reach). The toolbar icon shows "zz" while it runs.
+- Chrome hides most sites' tab titles from extensions. Click **Show tab names** once to allow them (optional "tabs" permission, never asked for at install).
 
 ## 📱 Instagram seek bar
 
@@ -57,10 +74,11 @@ Move the mouse over a reel to see the controls. While the reel plays they shrink
 - **A-B loop**: the looped part shows in yellow on the progress bar, which is handy for dance moves or tutorial steps.
 - **Picture-in-Picture**: the PiP window gets ⏮ ⏭ buttons to move to the previous/next reel without going back to the tab.
 - **Auto-scroll** (popup setting): when a reel finishes, it moves to the next one. Good with PiP.
+- **Keeps playing in PiP:** Instagram normally pauses reels when you switch tabs; while a reel is in Picture-in-Picture it keeps playing.
 
 Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are left to Instagram for next/previous reel.
 
-### Settings (in the popup)
+### Settings (⚙ in the popup)
 
 - Turn the seek bar on/off
 - Keep controls visible instead of auto-hiding
@@ -68,17 +86,32 @@ Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are l
 - Auto-scroll to the next reel when one ends
 - Skip length for ← / →
 
+## ▶️ YouTube
+- **Loop button** in the player: repeats the whole video (the same loop as YouTube's right-click menu). Stays on for the next videos you open until you turn it off.
+- **A-B button** or <kbd>A</kbd>: first press marks the start, second the end, third turns it off. The looped part shows in yellow on the progress bar.
+- **In Picture-in-Picture:** ⏮ ⏭ in the PiP window restart the video or go to the next one (the next in a playlist, or YouTube's "Up next"), and when a video ends the next one starts after a moment.
+- Both can be switched off in the popup. YouTube's own controls and shortcuts are untouched.
+
 ## 🧪 Local test page
 
 `test/test.html` is a scrolling feed of three test reels (a 12-second clip drawn in the page) with fake mute buttons, so you can try the bar, next/previous reel and auto-scroll without Instagram. Serve the folder (`python -m http.server 8765`) and open `http://localhost:8765/test/test.html`.
+
+`test/keep-playing.html` is a page that pauses its video when the tab is hidden or loses focus, like Instagram. Add `?pip=1` to pretend the video is in Picture-in-Picture and check that it keeps playing when you switch tabs. Use a clip with sound (`?src=...`), because Chrome itself pauses silent videos in background tabs.
+
+`test/pip-window.html` runs `pip.js` on a plain page: click the button to open the floating window with controls and again to close it, and the video should go back to its box. Add `?fake=1` to draw the window inside the page instead (for browsers without Document Picture-in-Picture).
 
 ## Project layout
 
 | File | What it does |
 |---|---|
-| `manifest.json` | Extension settings, permissions and the Alt+P shortcut |
+| `manifest.json` | Extension settings, permissions and the keyboard shortcuts |
 | `content.js` / `styles.css` | Instagram seek bar, speed panel, shortcuts, clips, loop, PiP reel buttons |
-| `background.js` / `pip.js` | Picture-in-Picture and speed control for any site |
+| `keep-playing.js` | Runs in Instagram's page so a reel in Picture-in-Picture keeps playing when you switch tabs |
+| `youtube.js` / `youtube.css` | YouTube loop and A-B loop buttons, next / previous and auto-next in PiP |
+| `pip-window.js` | The floating player window with controls (used by the toolbar button, Alt+P and auto-PiP) |
+| `background.js` / `pip.js` | Picture-in-Picture and speed control for any site, shortcuts, sleep timer |
+| `auto-pip.js` | Automatic Picture-in-Picture when you leave a YouTube or Instagram tab |
+| `media-control.js` | Pause / resume media in other tabs (Playing now list and sleep timer) |
 | `popup.html` / `popup.css` / `popup.js` | Toolbar popup |
 | `icons/` | Extension icons; redraw them with `python tools/make_icons.py` |
 | `store/` | Chrome Web Store kit: listing text (`LISTING.md`), screenshots and promo tiles in `store/images/`. Rebuild the zip and images with `node tools/build_store.mjs` |

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PiP window with controls: test page</title>
+<style>
+  body { margin: 20px; background: #111; color: #eee; font: 14px/1.5 system-ui, sans-serif; }
+  #player { position: relative; width: 640px; height: 360px; margin-top: 12px; background: #000; }
+  #player video { width: 100%; height: 100%; }
+  #fake { position: fixed; right: 20px; bottom: 20px; border: 1px solid #555; border-radius: 8px; background: #000; }
+  button { font: inherit; padding: 6px 14px; }
+</style>
+</head>
+<body>
+<p>
+  Runs <code>pip-window.js</code> and <code>pip.js</code>, the same files the extension injects. Click the button to open the PiP window
+  with controls, and again to close it: the video should go back into the box below.<br>
+  With <code>?fake=1</code> (or in a browser without Document Picture-in-Picture) the window is drawn in a
+  frame at the bottom right of this page instead. <code>?src=</code> plays another clip.
+</p>
+<button id="go">Open / close PiP window</button> <span id="out"></span>
+<div id="player">
+  <video id="v" src="/site/demo.mp4" muted playsinline autoplay style="outline: 2px solid #ff0033"></video>
+</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  if (params.get("src")) document.getElementById("v").src = params.get("src");   // e.g. a 16:9 clip
+  const fake = params.has("fake") || !window.documentPictureInPicture;
+  if (fake) {
+    // Same shape as Chrome's API: requestWindow() gives a window; closing it fires "pagehide".
+    // defineProperty, because in Chrome the real one can't be replaced by assignment.
+    Object.defineProperty(window, "documentPictureInPicture", { configurable: true, value: {
+      window: null,
+      async requestWindow({ width, height }) {
+        const frame = document.createElement("iframe");
+        frame.id = "fake";
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        document.body.append(frame);
+        const win = frame.contentWindow;
+        win.document.open();
+        win.document.write("<!DOCTYPE html><html><head></head><body></body></html>");
+        win.document.close();
+        win.close = () => {
+          win.dispatchEvent(new Event("pagehide"));
+          this.window = null;
+          frame.remove();
+        };
+        this.window = win;
+        return win;
+      },
+    } });
+  }
+  let code;
+  document.getElementById("go").addEventListener("click", async () => {
+    code ??= (await (await fetch("/pip-window.js")).text()) + ";\n" + (await (await fetch("/pip.js")).text());
+    document.getElementById("out").textContent = await (0, eval)(code);
+  });
+</script>
+</body>
+</html>

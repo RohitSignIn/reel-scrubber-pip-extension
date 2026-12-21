@@ -21,7 +21,12 @@
       applySettings();
     });
   }
-  const save = (patch) => { Object.assign(settings, patch); store?.set(patch); };
+  // After the extension is reloaded or updated, this script (still in the open tab) can no longer
+  // reach chrome.storage; the setting then only applies until the page is reloaded.
+  const save = (patch) => {
+    Object.assign(settings, patch);
+    try { store?.set(patch).catch(() => {}); } catch { /* extension context invalidated */ }
+  };
 
   // ---------- icons ----------
   const ARROW = '<path d="M12 5V1.5L6.5 6 12 10.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/>';
@@ -523,6 +528,9 @@
     if (!ms) return;
     const target = () => document.pictureInPictureElement || active;
     const set = (action, fn) => { try { ms.setActionHandler(action, fn); } catch { /* unsupported action */ } };
+    // Our own play / pause, so media keys always work on the PiP reel (see keep-playing.js).
+    set("play", () => target()?.play().catch(() => {}));
+    set("pause", () => target()?.pause());
     set("nexttrack", () => goReel(1));
     set("previoustrack", () => goReel(-1));
     set("seekbackward", () => { const v = target(); if (v) v.currentTime = Math.max(0, v.currentTime - settings.skipStep); });

@@ -59,10 +59,23 @@
       <h2>Permissions and why they are needed</h2>
       <ul>
         <li><strong>Read and change data on instagram.com:</strong> to show the seek bar, speed panel and shortcuts
-          on Instagram's video player.</li>
+          on Instagram's video player, and to keep a reel playing in Picture-in-Picture when you switch tabs.</li>
+        <li><strong>Read and change data on youtube.com:</strong> to add the loop and A-B loop buttons to YouTube's player,
+          the next / previous buttons and auto-next in Picture-in-Picture, and the floating player window.
+          For both sites, the same access lets the popup pause a YouTube or Instagram tab and show its title.</li>
         <li><strong>activeTab and scripting:</strong> when you click the toolbar button or press
           <kbd>Alt</kbd>+<kbd>P</kbd>, the extension briefly gets access to the current tab to open
           Picture-in-Picture or change the video speed. It only does this when you ask, and only for that tab.</li>
+        <li><strong>Optional: read and change data on all sites.</strong> Not granted at install. The extension asks
+          for it only if you press Picture-in-Picture on a page whose video sits in a player embedded from another
+          site (for example Crunchyroll), and only after you click "Allow embedded players". It is used for the same
+          Picture-in-Picture and speed buttons, still only when you press them. You can take it back any time on the
+          extension's details page in Chrome.</li>
+        <li><strong>Optional: tabs.</strong> Not granted at install. Asked for only if you click "Show tab names" in
+          the popup's "Playing now" list, so it can show the titles of tabs playing sound. Titles are shown in the
+          popup and nowhere else; nothing is saved or sent.</li>
+        <li><strong>alarms:</strong> for the sleep timer you can set in the popup, to pause what is playing when the
+          time is up.</li>
         <li><strong>storage:</strong> to save your settings, as described above.</li>
       </ul>
 

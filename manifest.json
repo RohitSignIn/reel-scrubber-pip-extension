@@ -1,16 +1,33 @@
 {
   "manifest_version": 3,
   "name": "Reel Scrubber & PiP",
-  "version": "2.1.0",
-  "description": "Picture-in-Picture and speed control for videos on any site, plus a seek bar, shortcuts and frame tools for Instagram reels.",
+  "version": "2.2.0",
+  "description": "Picture-in-Picture and speed control for any site, a seek bar and frame tools for Instagram reels, and loops for YouTube.",
   "homepage_url": "https://reelscrubber.bhagwansingh.dev",
+  "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["activeTab", "scripting", "storage"],
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://www.instagram.com/*"
+  ],
+  "optional_permissions": [
+    "tabs"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -25,15 +42,69 @@
   },
   "commands": {
     "toggle-pip": {
-      "suggested_key": { "default": "Alt+P" },
+      "suggested_key": {
+        "default": "Alt+P"
+      },
       "description": "Open / close Picture-in-Picture for the video on this page"
+    },
+    "toggle-pip-other": {
+      "description": "Open / close the other kind of Picture-in-Picture (Advanced or Standard)"
+    },
+    "go-to-playing": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Go to the tab that is playing sound"
+    },
+    "speed-up": {
+      "suggested_key": {
+        "default": "Alt+Period"
+      },
+      "description": "Faster: speed up the video on this page"
+    },
+    "speed-down": {
+      "suggested_key": {
+        "default": "Alt+Comma"
+      },
+      "description": "Slower: slow down the video on this page"
     }
   },
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*"],
-      "js": ["content.js"],
-      "css": ["styles.css"],
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "keep-playing.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "content.js",
+        "auto-pip.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "youtube.js",
+        "pip-window.js",
+        "auto-pip.js"
+      ],
+      "css": [
+        "youtube.css"
+      ],
       "run_at": "document_idle"
     }
   ]

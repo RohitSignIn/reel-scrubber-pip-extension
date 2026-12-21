@@ -8,94 +8,204 @@
 </head>
 
 <body>
-  <header>
-    <img class="logo" src="icons/icon128.png" alt="">
-    <div>
+  <!-- ==================== main screen: what you use every time ==================== -->
+  <div class="view" id="view-main">
+    <header>
+      <img class="logo" src="icons/icon128.png" alt="">
       <h1>Reel Scrubber &amp; PiP</h1>
-      <p class="sub">Video tools for any site</p>
-    </div>
-  </header>
+      <button class="icon-btn ghost" id="open-settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.61l-1.92-3.32a.5.5 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.92 2h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.73 8.47a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.5.5 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
+    </header>
 
-  <section class="card">
-    <button id="pip-btn" class="primary">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
-      <span>Picture-in-Picture</span>
-      <kbd>Alt+P</kbd>
-    </button>
-    <p class="status" id="status" role="status"></p>
-  </section>
+    <section class="card">
+      <div class="pipbtns">
+        <button class="pipbtn" id="pip-advanced" data-kind="advanced" title="Our player window: seek bar, speed, volume, loop">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5v-9l7 4.5-7 4.5z"/></svg>
+          <span class="name">Advanced PiP</span>
+          <span class="desc">Full player controls</span>
+          <kbd>Alt+P</kbd>
+        </button>
+        <button class="pipbtn" id="pip-standard" data-kind="standard" title="Chrome's own simple Picture-in-Picture window">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+          <span class="name">Standard PiP</span>
+          <span class="desc">Chrome's simple window</span>
+          <kbd>Alt+P</kbd>
+        </button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <div class="access" id="access" hidden>
+        <p>The video may be inside a player embedded from another site. Chrome needs your OK before the extension can reach it.</p>
+        <button id="access-btn">Allow embedded players</button>
+        <p class="muted">Asked once. You can take it back any time on the extension's details page.</p>
+      </div>
+      <label class="row toggle autopip">
+        <span class="label">
+          <span class="t">Auto PiP</span>
+          <span class="s">Pop out when you leave a YouTube or Instagram tab</span>
+        </span>
+        <input type="checkbox" id="opt-autoPip"><i></i>
+      </label>
+    </section>
 
-  <section class="card">
-    <div class="row">
-      <h2>Playback speed</h2>
-      <span class="value" id="speed-value">–</span>
-    </div>
-    <div class="chips" id="speed-chips">
-      <button data-rate="0.5">0.5x</button>
-      <button data-rate="0.75">0.75x</button>
-      <button data-rate="1">1x</button>
-      <button data-rate="1.25">1.25x</button>
-      <button data-rate="1.5">1.5x</button>
-      <button data-rate="2">2x</button>
-    </div>
-    <p class="muted" id="speed-note">Works on the video in this tab, on any site.</p>
-  </section>
+    <section class="card">
+      <div class="head">
+        <h2>Now playing</h2>
+        <kbd title="Jump to the tab that is playing sound">Alt+Shift+M</kbd>
+      </div>
+      <ul class="tabs" id="playing"></ul>
+      <p class="empty" id="playing-note">Nothing is playing right now.</p>
+      <button class="linkbtn" id="names-btn" hidden>Show tab names</button>
+      <label class="row sleep">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.3 22c-5.6 0-10.2-4.5-10.2-10.1 0-4.6 3-8.5 7.3-9.8a1 1 0 0 1 1.2 1.3 7.6 7.6 0 0 0 9.9 9.9 1 1 0 0 1 1.3 1.2A10.1 10.1 0 0 1 12.3 22z"/></svg>
+        <span class="label">
+          <span class="t">Sleep timer</span>
+          <span class="s" id="sleep-note" hidden></span>
+        </span>
+        <select id="sleep-select" aria-label="Sleep timer">
+          <option value="0">Off</option>
+          <option value="on" hidden>On</option>
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60">1 hour</option>
+          <option value="90">1½ hours</option>
+          <option value="120">2 hours</option>
+        </select>
+      </label>
+    </section>
 
-  <section class="card">
-    <h2>Instagram</h2>
-    <label class="toggle">
-      <span>Seek bar on reels &amp; videos</span>
-      <input type="checkbox" id="opt-enabled"><i></i>
-    </label>
-    <label class="toggle">
-      <span>Hide controls while playing</span>
-      <input type="checkbox" id="opt-autoHide"><i></i>
-    </label>
-    <label class="toggle">
-      <span>Keep my speed across reels</span>
-      <input type="checkbox" id="opt-rememberSpeed"><i></i>
-    </label>
-    <label class="toggle">
-      <span>Auto-scroll to the next reel when one ends</span>
-      <input type="checkbox" id="opt-autoNext"><i></i>
-    </label>
-    <label class="toggle">
-      <span>← / → skip</span>
-      <select id="opt-skipStep">
-        <option value="5">5 seconds</option>
-        <option value="10">10 seconds</option>
-        <option value="15">15 seconds</option>
-      </select>
-    </label>
-  </section>
+    <section class="card">
+      <div class="head">
+        <h2>Speed</h2>
+        <span class="value" id="speed-value">–</span>
+      </div>
+      <div class="chips" id="speed-chips">
+        <button data-rate="0.5">0.5</button>
+        <button data-rate="0.75">0.75</button>
+        <button data-rate="1">1x</button>
+        <button data-rate="1.25">1.25</button>
+        <button data-rate="1.5">1.5</button>
+        <button data-rate="2">2</button>
+      </div>
+      <p class="empty" id="speed-note" hidden>No video in this tab.</p>
+    </section>
+  </div>
 
-  <details class="card">
-    <summary>Keyboard shortcuts on Instagram</summary>
-    <dl class="keys">
-      <dt><kbd>Space</kbd> <kbd>K</kbd></dt><dd>Play / pause</dd>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Skip back / forward</dd>
-      <dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Skip 10 seconds</dd>
-      <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd>
-      <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Jump to 0%–90%</dd>
-      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Slower / faster</dd>
-      <dt><kbd>\</kbd></dt><dd>Normal speed</dd>
-      <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
-      <dt><kbd>P</kbd></dt><dd>Picture-in-Picture</dd>
-      <dt><kbd>S</kbd></dt><dd>Save current frame as PNG</dd>
-      <dt><kbd>C</kbd></dt><dd>Record clip (press again to save)</dd>
-      <dt><kbd>A</kbd></dt><dd>Loop a part: start → end → off</dd>
-      <dt><kbd>N</kbd> <kbd>B</kbd></dt><dd>Next / previous reel</dd>
-      <dt><kbd>R</kbd></dt><dd>Restart</dd>
-    </dl>
-    <p class="muted">In Picture-in-Picture, use ⏮ ⏭ in the PiP window to move between reels.</p>
-  </details>
+  <!-- ==================== settings screen ==================== -->
+  <div class="view" id="view-settings" hidden>
+    <header>
+      <button class="icon-btn ghost" id="close-settings" title="Back" aria-label="Back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <h1>Settings</h1>
+    </header>
 
-  <footer>
-    <a href="https://www.linkedin.com/in/bhagwan-singh-signin/" target="_blank">LinkedIn</a>
-    <a href="https://github.com/RohitSignIn/reel-scrubber-pip-extension" target="_blank">GitHub</a>
-    <a href="https://codepen.io/RohitSignIn" target="_blank">CodePen</a>
-  </footer>
+    <h3>Picture-in-Picture</h3>
+    <section class="card">
+      <div class="row">
+        <span class="label">
+          <span class="t">Alt+P opens</span>
+          <span class="s">Auto PiP uses it too</span>
+        </span>
+        <div class="seg" id="pip-kind" role="radiogroup" aria-label="Default Picture-in-Picture">
+          <button data-kind="advanced" role="radio">Advanced</button>
+          <button data-kind="standard" role="radio">Standard</button>
+        </div>
+      </div>
+    </section>
 
+    <h3>YouTube</h3>
+    <section class="card">
+      <label class="row toggle">
+        <span class="label"><span class="t">Loop and A-B loop buttons</span><span class="s">In YouTube's player</span></span>
+        <input type="checkbox" id="opt-ytEnabled"><i></i>
+      </label>
+      <label class="row toggle">
+        <span class="label"><span class="t">Play the next video in PiP</span><span class="s">When one ends</span></span>
+        <input type="checkbox" id="opt-ytAutoNext"><i></i>
+      </label>
+    </section>
+
+    <h3>Instagram</h3>
+    <section class="card">
+      <label class="row toggle">
+        <span class="label"><span class="t">Seek bar on reels</span></span>
+        <input type="checkbox" id="opt-enabled"><i></i>
+      </label>
+      <label class="row toggle">
+        <span class="label"><span class="t">Hide controls while playing</span></span>
+        <input type="checkbox" id="opt-autoHide"><i></i>
+      </label>
+      <label class="row toggle">
+        <span class="label"><span class="t">Keep my speed across reels</span></span>
+        <input type="checkbox" id="opt-rememberSpeed"><i></i>
+      </label>
+      <label class="row toggle">
+        <span class="label"><span class="t">Auto-scroll to the next reel</span></span>
+        <input type="checkbox" id="opt-autoNext"><i></i>
+      </label>
+      <label class="row">
+        <span class="label"><span class="t">← / → skip</span></span>
+        <select id="opt-skipStep">
+          <option value="5">5 seconds</option>
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+        </select>
+      </label>
+    </section>
+
+    <h3>Keyboard shortcuts</h3>
+    <section class="card">
+      <dl class="keys">
+        <dt><kbd>Alt+P</kbd></dt><dd>Picture-in-Picture</dd>
+        <dt><kbd>Alt+Shift+M</kbd></dt><dd>Go to the tab that's playing</dd>
+        <dt><kbd>Alt+.</kbd> <kbd>Alt+,</kbd></dt><dd>Faster / slower, any site</dd>
+      </dl>
+      <button class="linkbtn" id="shortcuts-btn">Change shortcuts</button>
+      <details>
+        <summary>On Instagram</summary>
+        <dl class="keys">
+          <dt><kbd>Space</kbd> <kbd>K</kbd></dt><dd>Play / pause</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Skip back / forward</dd>
+          <dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Skip 10 seconds</dd>
+          <dt><kbd>,</kbd> <kbd>.</kbd></dt><dd>Previous / next frame</dd>
+          <dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Jump to 0%–90%</dd>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Slower / faster</dd>
+          <dt><kbd>\</kbd></dt><dd>Normal speed</dd>
+          <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+          <dt><kbd>P</kbd></dt><dd>Picture-in-Picture</dd>
+          <dt><kbd>S</kbd></dt><dd>Save current frame as PNG</dd>
+          <dt><kbd>C</kbd></dt><dd>Record clip (press again to save)</dd>
+          <dt><kbd>A</kbd></dt><dd>Loop a part: start → end → off</dd>
+          <dt><kbd>N</kbd> <kbd>B</kbd></dt><dd>Next / previous reel</dd>
+          <dt><kbd>R</kbd></dt><dd>Restart</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>In the Advanced PiP window</summary>
+        <dl class="keys">
+          <dt><kbd>Space</kbd> <kbd>K</kbd></dt><dd>Play / pause</dd>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Skip 5 seconds</dd>
+          <dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Skip 10 seconds</dd>
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Volume</dd>
+          <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+          <dt><kbd>&lt;</kbd> <kbd>&gt;</kbd></dt><dd>Slower / faster</dd>
+          <dt><kbd>C</kbd></dt><dd>Captions</dd>
+          <dt><kbd>F</kbd></dt><dd>Fill the window</dd>
+          <dt><kbd>Shift+N</kbd> <kbd>Shift+P</kbd></dt><dd>Next / previous (YouTube)</dd>
+        </dl>
+      </details>
+    </section>
+
+    <footer>
+      <a href="https://github.com/RohitSignIn/reel-scrubber-pip-extension" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/bhagwan-singh-signin/" target="_blank">LinkedIn</a>
+      <a href="https://codepen.io/RohitSignIn" target="_blank">CodePen</a>
+    </footer>
+  </div>
+
+  <script src="media-control.js"></script>
   <script src="popup.js"></script>
 </body>
 

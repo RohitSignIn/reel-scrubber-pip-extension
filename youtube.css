@@ -1,0 +1,59 @@
+/* YouTube: loop and A-B loop buttons in the player, the A-B marker and a toast. */
+.rs-yt-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  position: relative;
+}
+.rs-yt-btn svg { width: 24px; height: 24px; fill: #fff; }
+.rs-yt-btn.rs-on svg { fill: #ff4e45; }
+/* Small dot under an active button, like other toggles in the player. */
+.rs-yt-btn.rs-on::after {
+  content: "";
+  position: absolute; left: 50%; bottom: 8px;
+  width: 4px; height: 4px; margin-left: -2px; border-radius: 50%;
+  background: currentColor;
+}
+.rs-yt-loop.rs-on { color: #ff4e45; }
+
+.rs-yt-ab-label {
+  font: 700 11px/1 "YouTube Sans", Roboto, Arial, sans-serif;
+  letter-spacing: .02em;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  padding: 3px 4px;
+}
+.rs-yt-abbtn.rs-half .rs-yt-ab-label { color: #ffd400; border-color: #ffd400; border-style: dashed; }
+.rs-yt-abbtn.rs-on { color: #ffd400; }
+.rs-yt-abbtn.rs-on .rs-yt-ab-label { color: #111; background: #ffd400; border-color: #ffd400; }
+
+.rs-yt-marker {
+  display: none;
+  position: absolute; top: -1px; bottom: -1px;
+  min-width: 2px;
+  background: rgba(255, 212, 0, .45);
+  border-left: 2px solid #ffd400;
+  border-right: 2px solid #ffd400;
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 40;
+}
+.rs-yt-marker.rs-half { border-right: 0; background: none; }
+
+.rs-yt-toast {
+  position: absolute; left: 50%; top: 10%;
+  transform: translate(-50%, -6px);
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .75);
+  color: #fff;
+  font: 500 14px/1.3 Roboto, Arial, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s, transform .2s;
+  z-index: 70;
+}
+.rs-yt-toast.rs-show { opacity: 1; transform: translate(-50%, 0); }
