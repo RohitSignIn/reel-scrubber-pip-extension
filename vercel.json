@@ -4,7 +4,9 @@
   "trailingSlash": false,
   "rewrites": [
     { "source": "/", "destination": "/site" },
-    { "source": "/privacy", "destination": "/site/privacy" }
+    { "source": "/privacy", "destination": "/site/privacy" },
+    { "source": "/robots.txt", "destination": "/site/robots.txt" },
+    { "source": "/sitemap.xml", "destination": "/site/sitemap.xml" }
   ],
   "redirects": [
     { "source": "/site/index", "destination": "/", "permanent": true },

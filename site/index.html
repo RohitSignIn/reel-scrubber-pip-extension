@@ -4,7 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reel Scrubber &amp; PiP — seek bar, speed and Picture-in-Picture for reels</title>
-  <meta name="description" content="Free Chrome extension that adds a real seek bar, speed panel, frame stepping, clips and A-B loops to Instagram reels on the web, loops for YouTube, plus Picture-in-Picture for videos on any site.">
+  <meta name="description" content="Free Chrome extension by Bhagwan Singh: a real seek bar, speed control and loops for Instagram reels, plus Picture-in-Picture for most video sites.">
+  <meta name="author" content="Bhagwan Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
+  <link rel="author" href="https://bhagwansingh.dev">
   <link rel="canonical" href="https://reelscrubber.bhagwansingh.dev/">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon32.png">
   <link rel="apple-touch-icon" href="/icons/icon128.png">
@@ -15,7 +18,82 @@
   <meta property="og:description" content="Seek bar, speed panel, clips and loops for Instagram reels, loops for YouTube, plus Picture-in-Picture for videos on any site.">
   <meta property="og:url" content="https://reelscrubber.bhagwansingh.dev/">
   <meta property="og:image" content="https://reelscrubber.bhagwansingh.dev/site/og.png">
+  <meta property="og:site_name" content="Reel Scrubber &amp; PiP">
+  <meta property="og:image:alt" content="Reel Scrubber &amp; PiP, a Chrome extension by Bhagwan Singh">
   <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Search data: who made it, what it is, and the video. Keep softwareVersion in step with manifest.json. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://bhagwansingh.dev/#person",
+        "name": "Bhagwan Singh",
+        "url": "https://bhagwansingh.dev",
+        "sameAs": [
+          "https://www.linkedin.com/in/bhagwan-singh-signin/",
+          "https://github.com/RohitSignIn",
+          "https://codepen.io/RohitSignIn"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://reelscrubber.bhagwansingh.dev/#website",
+        "name": "Reel Scrubber & PiP",
+        "url": "https://reelscrubber.bhagwansingh.dev/",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://bhagwansingh.dev/#person"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://reelscrubber.bhagwansingh.dev/#app",
+        "name": "Reel Scrubber & PiP",
+        "url": "https://reelscrubber.bhagwansingh.dev/",
+        "description": "Free Chrome extension by Bhagwan Singh: a real seek bar, speed control and loops for Instagram reels, plus Picture-in-Picture for most video sites.",
+        "applicationCategory": "BrowserApplication",
+        "operatingSystem": "Chrome, Edge, Brave",
+        "softwareVersion": "2.2.0",
+        "downloadUrl": "https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka",
+        "installUrl": "https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka",
+        "image": "https://reelscrubber.bhagwansingh.dev/site/og.png",
+        "screenshot": "https://reelscrubber.bhagwansingh.dev/site/promo-poster.jpg",
+        "license": "https://github.com/RohitSignIn/reel-scrubber-pip-extension/blob/master/LICENSE",
+        "author": {
+          "@id": "https://bhagwansingh.dev/#person"
+        },
+        "creator": {
+          "@id": "https://bhagwansingh.dev/#person"
+        },
+        "sameAs": [
+          "https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka",
+          "https://github.com/RohitSignIn/reel-scrubber-pip-extension"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "VideoObject",
+        "name": "Reel Scrubber & PiP in 40 seconds",
+        "description": "Drag back, slow down, save, loop and pop out: the extension in 40 seconds.",
+        "thumbnailUrl": "https://reelscrubber.bhagwansingh.dev/site/promo-poster.jpg",
+        "uploadDate": "2026-12-24T00:00:00+05:30",
+        "duration": "PT40S",
+        "contentUrl": "https://reelscrubber.bhagwansingh.dev/site/promo.mp4",
+        "embedUrl": "https://reelscrubber.bhagwansingh.dev/site/player",
+        "creator": {
+          "@id": "https://bhagwansingh.dev/#person"
+        }
+      }
+    ]
+  }
+  </script>
 
   <link rel="stylesheet" href="/site/site.css">
   <!-- The live demo runs the extension's real seek bar -->
@@ -223,6 +301,10 @@
         <details>
           <summary>Does it work in Edge, Brave or Opera?</summary>
           <p>Yes. It works in any browser built on Chromium.</p>
+        </details>
+        <details>
+          <summary>Who made Reel Scrubber &amp; PiP?</summary>
+          <p>Bhagwan Singh, a full-stack software engineer based in India. More projects are at <a href="https://bhagwansingh.dev">bhagwansingh.dev</a>, and you can connect on <a href="https://www.linkedin.com/in/bhagwan-singh-signin/" target="_blank" rel="noopener">LinkedIn</a>.</p>
         </details>
       </div>
     </section>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /popup
+Disallow: /store/
+Disallow: /test/
+Disallow: /tools/
+
+Sitemap: https://reelscrubber.bhagwansingh.dev/sitemap.xml
