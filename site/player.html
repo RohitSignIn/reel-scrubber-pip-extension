@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- The promo video, embedded in the homepage. A page of its own, because the homepage runs the
+     extension's seek bar for the live demo and it would attach itself to this video too. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Reel Scrubber &amp; PiP in 40 seconds</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #09090b; overflow: hidden; }
+    video { display: block; width: 100%; height: 100%; }
+    button {
+      position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0;
+      border: 0; background: rgba(0, 0, 0, 0.25); cursor: pointer;
+    }
+    button[hidden] { display: none; }
+    button span {
+      display: grid; place-items: center; width: clamp(60px, 9vw, 88px); aspect-ratio: 1; border-radius: 50%;
+      background: linear-gradient(135deg, #ff1744, #ff6a00); box-shadow: 0 14px 44px -6px rgba(255, 40, 60, 0.7);
+      transition: transform 0.15s;
+    }
+    button:hover span { transform: scale(1.07); }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+    svg { width: 46%; fill: #fff; margin-left: 6%; }
+  </style>
+</head>
+<body>
+  <video id="v" src="/site/promo.mp4" poster="/site/promo-poster.jpg" preload="none" playsinline></video>
+  <button id="play" aria-label="Play the video, 40 seconds, with music"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>
+  <script>
+    const v = document.getElementById("v"), play = document.getElementById("play");
+    play.addEventListener("click", () => { v.play().catch(() => {}); v.focus(); });
+    v.addEventListener("play", () => { play.hidden = true; v.controls = true; });
+    v.addEventListener("ended", () => { v.controls = false; v.load(); play.hidden = false; });   // back to the cover picture
+  </script>
+</body>
+</html>

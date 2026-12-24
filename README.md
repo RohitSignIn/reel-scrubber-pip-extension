@@ -126,6 +126,7 @@ The homepage lives in `site/` and is deployed on Vercel straight from this repo 
 
 - `site/index.html`: homepage with a **live demo** that runs the real `content.js` / `styles.css` on `site/demo.mp4`
 - `site/privacy.html`: privacy policy, served at `/privacy` (needed for the Chrome Web Store)
+- `site/player.html`: the promo video player embedded in the homepage (`site/promo.mp4`, cover `site/promo-poster.jpg`)
 - `vercel.json`: maps `/` and `/privacy` to those pages
 - `tools/make_site_assets.py`: regenerates `site/demo.mp4` and the share image `site/og.png`
 
