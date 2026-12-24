@@ -37,7 +37,7 @@ A Chrome / Edge extension with two parts:
 
 ## 🔊 Which tab is playing?
 
-- The popup's **Playing now** list shows every tab that is playing sound, in any window.
+- The popup's **Now playing** list shows every tab that is playing sound, in any window.
 - Click a tab to go to it, or pause ⏸ / mute 🔇 it from the popup. Sites the extension can't reach are muted instead of paused.
 - **Alt + Shift + M** jumps to the playing tab; press it again for the next one.
 - **Sleep timer** (15 min – 2 hours): when it runs out, everything playing is paused (or muted where the extension can't reach). The toolbar icon shows "zz" while it runs.
@@ -111,7 +111,7 @@ Shortcuts are ignored while you type in comments, search or DMs. ↑ / ↓ are l
 | `pip-window.js` | The floating player window with controls (used by the toolbar button, Alt+P and auto-PiP) |
 | `background.js` / `pip.js` | Picture-in-Picture and speed control for any site, shortcuts, sleep timer |
 | `auto-pip.js` | Automatic Picture-in-Picture when you leave a YouTube or Instagram tab |
-| `media-control.js` | Pause / resume media in other tabs (Playing now list and sleep timer) |
+| `media-control.js` | Pause / resume media in other tabs (Now playing list and sleep timer) |
 | `popup.html` / `popup.css` / `popup.js` | Toolbar popup |
 | `icons/` | Extension icons; redraw them with `python tools/make_icons.py` |
 | `store/` | Chrome Web Store kit: listing text (`LISTING.md`), screenshots and promo tiles in `store/images/`. Rebuild the zip and images with `node tools/build_store.mjs` |

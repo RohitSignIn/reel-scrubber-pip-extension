@@ -48,7 +48,7 @@ ON YOUTUBE
 PICTURE-IN-PICTURE ON ANY SITE
 • Two kinds, one click each: Advanced PiP (a full player window) or Standard PiP (Chrome's own simple window)
 • Alt+P opens the kind you pick; switch from Advanced to Standard any time from the window's settings
-• The floating window is a full player: seek bar, ±10 s, volume slider, speed menu (0.25x–3x), loop, fill, captions and save frame
+• Advanced PiP is a full player: seek bar, ±10 s, volume slider, speed menu (0.25x–3x), loop, fill, captions and save frame
 • Double-click the sides to skip, scroll for volume, and YouTube's keyboard shortcuts work inside it
 • Auto Picture-in-Picture: leave a YouTube or Instagram tab while a video plays and it pops out by itself
 • Works on most video sites, not just Instagram, including players embedded from another site (asks for access once)
@@ -68,7 +68,7 @@ Space / K play or pause · ← → back or forward 5 s (Shift = 1 s) · J / L 10
 PRIVATE BY DESIGN
 No account, no tracking, no analytics, and nothing is sent anywhere. Your settings are stored in your own Chrome profile. The code is open source (MIT): https://github.com/RohitSignIn/reel-scrubber-pip-extension
 
-Not affiliated with, endorsed or sponsored by Instagram or Meta. Instagram is a trademark of Meta Platforms, Inc.
+Not affiliated with, endorsed or sponsored by Instagram, Meta, YouTube or Google. Instagram is a trademark of Meta Platforms, Inc. YouTube is a trademark of Google LLC.
 ```
 
 **Homepage URL:** https://reelscrubber.bhagwansingh.dev
@@ -82,18 +82,51 @@ Not affiliated with, endorsed or sponsored by Instagram or Meta. Instagram is a 
 Adds video playback controls to web pages: a seek bar, speed control, frame stepping, frame and clip saving and keyboard shortcuts for Instagram reels, loop controls for YouTube videos, and one-click Picture-in-Picture and speed control for the video on the current page on any site.
 ```
 
-**Permission justifications:**
+**Permission justifications** (one box each in the dashboard, 1,000 characters at most; `tabs` may not be asked for because it is optional):
 
-| Permission | Justification to paste |
-|---|---|
-| `activeTab` | When the user clicks the toolbar button or presses Alt+P, the extension needs temporary access to the current tab to find its video and open it in Picture-in-Picture or change its speed. Nothing runs on the tab until the user asks. |
-| `scripting` | Used together with activeTab to run the small script that finds the video on the current page and opens Picture-in-Picture or changes playback speed, only after the user clicks the toolbar button or presses Alt+P. |
-| Optional permission `tabs` (not granted at install) | The "Playing now" list shows which tabs are playing sound. Chrome only shows the titles of those tabs if the user clicks "Show tab names", which asks for this permission with Chrome's own prompt. Titles are shown in the popup only, never stored or sent anywhere. |
-| Optional host permission (`http://*/*`, `https://*/*`, not granted at install) | Some sites play their video inside a player embedded from another domain (for example Crunchyroll), which activeTab alone can't reach. Only when the user presses Picture-in-Picture on such a page and then clicks "Allow embedded players" does the extension ask for this, with Chrome's own prompt. It is then used only to run the same Picture-in-Picture and speed script in those embedded frames, and only when the user presses the button or Alt+P. |
-| `alarms` | Runs the optional sleep timer the user sets in the popup: when the time is up, media playing in the user's tabs is paused or muted. Nothing runs unless the user sets a timer. |
-| `storage` | Saves the user's own settings (seek bar on/off, auto-hide, remembered speed, skip length, auto-next) with chrome.storage.sync. No other data is stored. |
-| Host permission `https://www.instagram.com/*` (content scripts and host_permissions) | The seek bar, speed panel, frame and clip tools and keyboard shortcuts are added to video players on instagram.com, and a reel in Picture-in-Picture is kept playing when the user switches tabs. The scripts only work with the page's video elements; they don't read messages, profiles or any other content, and send nothing anywhere. |
-| Host permission `https://www.youtube.com/*` (content scripts and host_permissions) | Adds a loop button and an A-B loop button to YouTube's video player, and next / previous buttons and auto-next in Picture-in-Picture. The script only works with the player and its video element; it doesn't read comments, accounts or any other content, and sends nothing anywhere. The same access (for both sites) lets the popup's "Playing now" list and sleep timer pause a YouTube or Instagram tab playing in the background and show its title, and auto-PiP open the floating player window. |
+`activeTab`
+
+```
+When the user clicks the toolbar button or uses a keyboard shortcut (Alt+P, Alt+. or Alt+,), the extension needs temporary access to the current tab to find its video, open it in Picture-in-Picture, or read and change its playback speed.
+```
+
+`scripting`
+
+```
+Runs small scripts that are included in the package. They find the video on the page, open or close Picture-in-Picture, and read or change its playback speed when the user opens the popup or uses a shortcut. They also pause or resume media in a tab when the user presses that button in the "Now playing" list, or when a sleep timer the user set runs out. No remote code is used.
+```
+
+`storage`
+
+```
+Saves the user's own settings with chrome.storage.sync: the on/off switches, the default Picture-in-Picture type, the skip length and the remembered speed. chrome.storage.session briefly holds the reason a shortcut could not open Picture-in-Picture, so the popup can show it. No personal data is stored.
+```
+
+`alarms`
+
+```
+Runs the optional sleep timer the user sets in the popup. When the time is up, media playing in the user's tabs is paused, or muted if it can't be paused. Nothing is scheduled unless the user sets a timer.
+```
+
+`tabs`
+
+```
+Optional, not granted at install. The "Now playing" list shows which tabs are playing sound. Chrome hides the titles of most tabs, so if the user clicks "Show tab names", Chrome's own prompt asks for this permission. Titles and site names are only shown in the popup. They are never stored or sent anywhere.
+```
+
+`Host permission`
+
+```
+instagram.com: adds the seek bar, speed, frame, clip and shortcut controls to video players, and keeps a reel playing in Picture-in-Picture.
+
+youtube.com: adds loop buttons to the player, and next / previous and auto-next in Picture-in-Picture.
+
+On both sites: automatic Picture-in-Picture when the user leaves the tab, and pausing the tab from the popup or sleep timer.
+
+All sites (optional, not granted at install): some sites play video in a player embedded from another domain, which activeTab can't reach. Chrome asks only after the user clicks "Allow embedded players". It is then used for the same Picture-in-Picture, speed, pause and sleep timer features.
+
+The scripts only work with video and audio players. No page content is collected, stored or sent.
+```
 
 **Are you using remote code?** No, I am not using remote code. (All JavaScript is in the package.)
 
