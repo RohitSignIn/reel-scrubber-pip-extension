@@ -149,7 +149,7 @@ Then tick all three certifications:
 1. Developer account: one-time US$5 registration fee at the developer dashboard, then verify your contact email.
 2. Account tab: fill the publisher name and email. Declare yourself a **non-trader** (EU rule) unless you sell something through the extension.
 3. Upload the zip in **Package → Upload new package**, fill the tabs above, then **Submit for review**.
-4. Review usually takes a few days. Once it's published, replace "Chrome Web Store listing coming soon" on the homepage with the store link.
+4. Review usually takes a few days. Published: https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka
 
 ## Updating later
 

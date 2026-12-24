@@ -8,9 +8,15 @@ A Chrome / Edge extension with two parts:
 - **A full seek bar for Instagram reels:** drag to any moment, skip, step frame by frame, change speed, save frames.
 - **YouTube loops:** a loop button for the whole video and an A-B loop for a part, plus next / previous and auto-next in Picture-in-Picture.
 
+🧩 **[Add to Chrome from the Chrome Web Store](https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka)** (free)
+
 🌐 **Website & live demo:** https://reelscrubber.bhagwansingh.dev · [Privacy policy](https://reelscrubber.bhagwansingh.dev/privacy)
 
 ## 📥 Install
+
+**[Get it from the Chrome Web Store](https://chromewebstore.google.com/detail/reel-scrubber-pip/gninifokgenegmhknbhdchbipdjimhka)**, click **Add to Chrome**, pin the icon, then refresh any open Instagram or YouTube tab.
+
+Or install it from the source code:
 
 1. Download or clone this repository:
 
