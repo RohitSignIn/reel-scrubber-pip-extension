@@ -1,0 +1,119 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Promo footage</title>
+<!-- Original artwork drawn in code: ?kind=reel (BMX backflip, 720x1280) or ?kind=train (night train, 1280x720). -->
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script>
+const kind = new URLSearchParams(location.search).get("kind") || "reel";
+const c = document.getElementById("c"), g = c.getContext("2d");
+[c.width, c.height] = kind === "reel" ? [720, 1280] : [1280, 720];
+const W = c.width, H = c.height, TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (x) => x * x * (3 - 2 * x);
+const rnd = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const grad = (y0, y1, stops) => { const l = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([p, col]) => l.addColorStop(p, col)); return l; };
+const circle = (x, y, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+function glow(x, y, r, col) {
+  const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, col); q.addColorStop(1, col.replace(/[\d.]+\)$/, "0)"));
+  g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function ridge(off, base, amp, freq, seed, fill) {
+  g.fillStyle = fill; g.beginPath(); g.moveTo(0, H);
+  for (let x = 0; x <= W + 6; x += 6) {
+    const u = (x + off) * freq + seed;
+    g.lineTo(x, base - amp * (0.5 * Math.sin(u) + 0.3 * Math.sin(u * 2.3 + 1.3) + 0.2 * Math.sin(u * 4.7 + 2.1) + 0.06 * Math.sin(u * 13)));
+  }
+  g.lineTo(W, H); g.fill();
+}
+const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); };
+
+// ---------- reel ----------
+const SPEED = 430, GROUND = 985, RX = 290, T_UP = 6.3, T_DOWN = 7.9;
+function reel(t) {
+  const cam = SPEED * t;
+  g.fillStyle = grad(0, GROUND, [[0, "#1b1147"], [.32, "#6a1f7a"], [.58, "#e0406a"], [.8, "#ff8a4a"], [1, "#ffd27a"]]); g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) circle(rnd(i) * W, rnd(i + 50) * 330, 1 + rnd(i + 9) * 1.6, `rgba(255,255,255,${.25 + .5 * rnd(i + 3) * (0.6 + 0.4 * Math.sin(t * 2 + i))})`);
+  glow(470, 760, 520, "rgba(255,214,140,0.75)"); circle(470, 760, 150, "#fff0c4");
+  for (let i = 0; i < 9; i++) {
+    const w = 170 + rnd(i) * 260, x = ((rnd(i + 20) * 1100 - cam * .025 * (1 + rnd(i))) % 1100 + 1100) % 1100 - 280, y = 330 + i * 46;
+    g.fillStyle = `rgba(255,${190 - i * 6},${190 - i * 9},.28)`; g.beginPath(); g.roundRect(x, y, w, 13 + rnd(i + 4) * 13, 14); g.fill();
+  }
+  ridge(cam * .05, 830, 120, .007, 1, "#b23a72"); ridge(cam * .12, 880, 90, .010, 4, "#7c2868"); ridge(cam * .28, 940, 70, .013, 9, "#4a1a55");
+  // palms passing by
+  for (let k = Math.floor(cam * .55 / 520) - 1; k < cam * .55 / 520 + 3; k++) {
+    const x = k * 520 - cam * .55 + rnd(k) * 160, h = 330 + rnd(k + 7) * 130, sway = Math.sin(t * 1.4 + k) * 7, col = "#2b1040";
+    g.strokeStyle = col; g.lineWidth = 15; g.beginPath(); g.moveTo(x, GROUND + 10); g.quadraticCurveTo(x + 14, GROUND - h * .5, x + 38 + sway, GROUND - h); g.stroke();
+    for (let a = 0; a < 7; a++) { const an = Math.PI * (1 + a / 6) , ex = x + 38 + sway + Math.cos(an) * 118, ey = GROUND - h + Math.sin(an) * 52 + 38; g.lineWidth = 11; g.beginPath(); g.moveTo(x + 38 + sway, GROUND - h); g.quadraticCurveTo(x + 38 + sway + Math.cos(an) * 66, GROUND - h - 42 + Math.sin(an) * 40, ex, ey); g.stroke(); }
+  }
+  g.fillStyle = grad(GROUND, H, [[0, "#24103a"], [1, "#0d0718"]]); g.fillRect(0, GROUND, W, H);
+  g.fillStyle = "rgba(255,190,120,.55)"; g.fillRect(0, GROUND, W, 4);
+  for (let k = Math.floor(cam / 46) - 1; k < (cam + W) / 46 + 1; k++) { const x = k * 46 - cam; g.fillStyle = `rgba(255,170,130,${.10 + .12 * rnd(k)})`; g.fillRect(x, GROUND + 28 + rnd(k + 1) * 190, 22 + rnd(k + 2) * 58, 4); }
+  // ramps: take-off and landing
+  const lip = SPEED * T_UP + RX - cam + 66, land = SPEED * T_DOWN + RX - cam - 60;
+  g.fillStyle = "#1a0b2c"; g.strokeStyle = "#ffb27a"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(lip - 250, GROUND); g.quadraticCurveTo(lip - 80, GROUND - 6, lip, GROUND - 118); g.lineTo(lip, GROUND); g.fill();
+  g.beginPath(); g.moveTo(lip - 250, GROUND); g.quadraticCurveTo(lip - 80, GROUND - 6, lip, GROUND - 118); g.stroke();
+  g.beginPath(); g.moveTo(land, GROUND); g.lineTo(land, GROUND - 100); g.quadraticCurveTo(land + 100, GROUND - 6, land + 290, GROUND); g.fill();
+  g.beginPath(); g.moveTo(land, GROUND - 100); g.quadraticCurveTo(land + 100, GROUND - 6, land + 290, GROUND); g.stroke();
+  // rider path
+  const up = clamp((t - (T_UP - .42)) / .42), air = clamp((t - T_UP) / (T_DOWN - T_UP)), out = clamp((t - T_DOWN) / .5);
+  let y = GROUND, rot = 0;
+  if (t < T_UP) { y -= 100 * up * up; rot = -.6 * up * up; }
+  else if (t < T_DOWN) { y -= 100 * (1 - air) + 80 * air + 4 * 330 * air * (1 - air); rot = -.6 - ease(air) * (TAU - 1.05); }
+  else { y -= 80 * (1 - out) ** 2; rot = -TAU + .45 * (1 - ease(out)) ; }
+  if (t < T_UP - .42 || t > T_DOWN + .5) y += Math.sin(t * 19) * 1.6;
+  const sh = 1 - clamp((GROUND - y) / 520); g.fillStyle = `rgba(0,0,0,${.42 * sh})`; g.beginPath(); g.ellipse(RX, GROUND + 10, 96 * (.5 + .5 * sh), 9, 0, 0, TAU); g.fill();
+  if (air > 0 && air < 1) for (let i = 6; i > 0; i--) { // motion trail
+    const a2 = clamp(air - i * .022), yy = GROUND - (100 * (1 - a2) + 80 * a2 + 4 * 330 * a2 * (1 - a2)) - 92; circle(RX - i * 20, yy, 26 - i * 3, `rgba(255,235,190,${.13 - i * .016})`);
+  }
+  for (const [t0, x0] of [[T_DOWN, -20]]) { const d = t - t0; if (d > 0 && d < .9) for (let i = 0; i < 16; i++) circle(RX + x0 - d * SPEED * (.5 + rnd(i) * .5) + (rnd(i + 5) - .5) * 60, GROUND - 6 - rnd(i + 8) * 110 * Math.sin(d / .9 * Math.PI), 6 + rnd(i) * 20 * d, `rgba(255,205,165,${.35 * (1 - d / .9)})`); }
+  rider(RX, y, rot, t);
+}
+function rider(x, y, rot, t) {
+  const r = 43, D = "#12081f", RED = "#ff2d4d";
+  g.save(); g.translate(x, y - 92); g.rotate(rot); g.translate(0, 92 - r);
+  const bw = [-66, 0], fw = [70, 0], bb = [-6, -2], seat = [-28, -60], head = [50, -66], bar = [40, -104];
+  for (const [wx, wy] of [bw, fw]) {
+    g.strokeStyle = D; g.lineWidth = 10; g.beginPath(); g.arc(wx, wy, r - 5, 0, TAU); g.stroke();
+    g.strokeStyle = "rgba(255,225,190,.75)"; g.lineWidth = 1.6; for (let i = 0; i < 9; i++) { const a = t * SPEED / r + i * TAU / 9; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * (r - 10), wy + Math.sin(a) * (r - 10)); g.stroke(); }
+    circle(wx, wy, 6, D);
+  }
+  line([bw, bb, head, seat, bw], 8, RED); line([seat, bb], 8, RED); line([fw, head, [44, -98]], 8, D); line([bar, [58, -110]], 8, D); line([[-44, -66], [-14, -62]], 10, D);
+  const ca = .5 + Math.sin(t * 1.1) * .25, f1 = [bb[0] + Math.cos(ca) * 20, bb[1] + Math.sin(ca) * 20], f2 = [bb[0] - Math.cos(ca) * 20, bb[1] - Math.sin(ca) * 20];
+  const hip = [-34, -100], sh = [6, -158];
+  line([hip, [22, -66], f2], 19, "#2a1a4a"); line([hip, [28, -58], f1], 20, "#1d1136");
+  line([f1, [f1[0] + 16, f1[1] + 2]], 13, "#fff"); line([hip, sh], 36, "#ffb21a"); line([sh, [34, -134], bar], 14, "#ffcf9a"); line([sh, [24, -142]], 20, "#ffb21a");
+  circle(26, -186, 23, "#ffcf9a"); g.fillStyle = RED; g.beginPath(); g.arc(23, -191, 27, Math.PI * .93, TAU * 1.02); g.fill(); line([[42, -189], [60, -186]], 6, RED);
+  g.restore();
+}
+
+// ---------- train ----------
+function train(t) {
+  const cam = 210 * t, RAIL = 520;
+  g.fillStyle = grad(0, 560, [[0, "#070b24"], [.5, "#1c2b66"], [.85, "#5a4a94"], [1, "#b4709a"]]); g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 130; i++) circle(rnd(i) * W, rnd(i + 77) * 380, .7 + rnd(i + 5) * 1.3, `rgba(255,255,255,${.3 + .6 * rnd(i + 2) * (.6 + .4 * Math.sin(t * 2.2 + i * 2))})`);
+  glow(980, 150, 300, "rgba(200,215,255,0.42)"); circle(980, 150, 56, "#f4f1de"); circle(962, 138, 9, "rgba(190,190,190,.35)"); circle(995, 168, 13, "rgba(190,190,190,.3)");
+  const m = (t * .5) % 5; if (m < .55) { const x = 260 + m * 620, y = 60 + m * 210; g.strokeStyle = `rgba(255,255,255,${.8 * (1 - m / .55)})`; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 90, y - 31); g.stroke(); }
+  ridge(cam * .04, 440, 130, .005, 2, "#3b3a78"); ridge(cam * .1, 480, 90, .008, 6, "#272a5e"); ridge(cam * .24, 530, 60, .012, 3, "#171a42");
+  for (let k = Math.floor(cam * .24 / 90); k < (cam * .24 + W) / 90 + 1; k++) if (rnd(k + 40) > .55) { const x = k * 90 - cam * .24 + rnd(k) * 60, y = 520 + rnd(k + 3) * 34; glow(x, y, 16, "rgba(255,200,110,0.55)"); circle(x, y, 2.4, "#ffe2a4"); }
+  g.fillStyle = grad(560, H, [[0, "#3a3470"], [1, "#0a0d28"]]); g.fillRect(0, 585, W, H);
+  // viaduct
+  g.fillStyle = "#0c0f2b"; g.fillRect(0, RAIL + 8, W, 26);
+  for (let k = Math.floor(cam / 150) - 1; k < (cam + W) / 150 + 1; k++) { const x = k * 150 - cam; g.beginPath(); g.rect(x, RAIL + 30, 150, 72); g.moveTo(x + 24, RAIL + 102); g.lineTo(x + 24, RAIL + 96); g.arc(x + 75, RAIL + 96, 51, Math.PI, 0); g.lineTo(x + 126, RAIL + 102); g.fill("evenodd"); g.fillRect(x, RAIL + 100, 24, H); g.fillRect(x + 126, RAIL + 100, 24, H); }
+  // train: 4 cars, gently rocking
+  const y = RAIL - 92 + Math.sin(t * 7) * .9;
+  for (let i = 0; i < 4; i++) {
+    const x = 1010 - i * 292 + Math.sin(t * .5) * 24, front = i === 0; g.fillStyle = grad(y, y + 92, [[0, "#ff4a5c"], [.5, "#d11f43"], [.52, "#f2e9dc"], [.62, "#f2e9dc"], [.64, "#7d1233"], [1, "#4d0b24"]]);
+    g.beginPath(); front ? g.roundRect(x - 280, y, 330, 92, [10, 74, 16, 6]) : g.roundRect(x - 280, y, 280, 92, 9); g.fill();
+    for (let w = 0; w < 5; w++) { const wx = x - 264 + w * 52, lit = rnd(i * 9 + w) > .12; if (lit) glow(wx + 20, y + 28, 50, "rgba(255,214,130,0.26)"); g.fillStyle = lit ? "#ffe3a0" : "#5d3a4c"; g.beginPath(); g.roundRect(wx, y + 14, 40, 30, 5); g.fill(); if (lit && rnd(i * 5 + w * 3) > .45) { g.fillStyle = "#8a4a34"; g.beginPath(); g.arc(wx + 20, y + 29, 6, 0, TAU); g.fill(); g.beginPath(); g.arc(wx + 20, y + 45, 11, Math.PI, 0); g.fill(); } }
+    for (const wx of [-240, -200, -80, -40]) circle(x + wx, RAIL + 2, 10, "#090b1e");
+    if (front) { g.fillStyle = "#bfe3ff"; g.beginPath(); g.roundRect(x - 2, y + 16, 32, 28, [4, 26, 6, 4]); g.fill(); const q = g.createLinearGradient(x + 46, 0, x + 330, 0); q.addColorStop(0, "rgba(255,240,190,.6)"); q.addColorStop(1, "rgba(255,240,190,0)"); g.fillStyle = q; g.beginPath(); g.moveTo(x + 46, y + 60); g.lineTo(x + 340, y + 20); g.lineTo(x + 340, y + 128); g.lineTo(x + 46, y + 70); g.fill(); }
+  }
+  // water shimmer
+  for (let i = 0; i < 46; i++) { const yy = 636 + rnd(i) * 80, x = ((rnd(i + 11) * 1500 - cam * .5) % 1500 + 1500) % 1500 - 120; g.fillStyle = `rgba(255,214,150,${.07 + .13 * rnd(i + 6) * (1 + Math.sin(t * 3 + i))})`; g.fillRect(x, yy, 26 + rnd(i + 2) * 90, 2); }
+}
+window.renderAt = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); (kind === "reel" ? reel : train)(t); return {}; };
+renderAt(Number(new URLSearchParams(location.search).get("t") || 0));
+window.__ready = true;
+</script>

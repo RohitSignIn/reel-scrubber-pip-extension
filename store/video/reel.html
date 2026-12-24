@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reel</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: system-ui, "Segoe UI", sans-serif; }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .meta { position: absolute; left: 14px; bottom: 82px; color: #fff; font-size: 13px; text-shadow: 0 1px 4px #0008; display: flex; align-items: center; gap: 9px; font-weight: 600; }
+  .meta i { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #ffb21a, #ff2d4d); border: 2px solid #fff; }
+</style></head>
+<body><video muted playsinline preload="auto" src="/dist/video/reel.mp4"></video>
+<div class="meta"><i></i>Sunset backflip</div></body></html>

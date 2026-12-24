@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Night train to the coast</title>
+<style>
+  :root { --red: #ff1744; --orange: #ff6a00; --grad: linear-gradient(100deg, #ff1744, #ff7a18); font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #09090b; color: #f5f5f7; -webkit-font-smoothing: antialiased; }
+  .blob { position: absolute; width: 900px; height: 900px; border-radius: 50%; margin: -450px; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.on { display: block; }
+  iframe { border: 0; display: block; }
+  .bug { position: absolute; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 650; color: #e4e4e7; }
+  .bug img { width: 30px; height: 30px; }
+  .txt { position: absolute; }
+  .txt h1 { margin: 0; font-weight: 800; letter-spacing: -.028em; line-height: 1.06; }
+  .txt p { margin: 18px 0 0; font-size: 23px; line-height: 1.4; color: #b9b9c2; }
+  .txt .w { display: inline-block; white-space: pre; }
+  .txt .hot { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .06em 0 .12em; margin: -.06em 0 -.12em; }
+  .wide .txt { left: 84px; width: 520px; top: 50%; transform: translateY(-50%); } .wide .txt h1 { font-size: 62px; }
+  .wide .txt.top { left: 0; width: 100%; top: 88px; text-align: center; } .wide .txt.top h1 { font-size: 46px; } .wide .txt.top p { margin-top: 8px; font-size: 20px; }
+  .tall .txt { left: 40px; width: 640px; top: 92px; text-align: center; } .tall .txt h1 { font-size: 50px; } .tall .txt p { margin-top: 10px; font-size: 22px; }
+  .wide .bug { left: 84px; top: 40px; } .tall .bug { left: 0; right: 0; justify-content: center; top: 32px; }
+  .card { position: absolute; overflow: hidden; border-radius: 22px; background: #000; box-shadow: 0 40px 100px #000b, 0 0 0 1px #ffffff1f; }
+  .keys { position: absolute; display: flex; gap: 12px; align-items: center; font-size: 26px; color: #a1a1aa; }
+  .key { min-width: 66px; height: 66px; padding: 0 20px; border-radius: 15px; display: grid; place-items: center; font-weight: 700; font-size: 28px; color: #fff; background: linear-gradient(#34343c, #222228); border: 1px solid #4b4b55; box-shadow: 0 6px 0 #131317, 0 18px 34px #0009; }
+  .wide .txt .keyrow { margin-top: 28px; justify-content: flex-start; } .keyrow { position: static; margin-top: 14px; justify-content: center; }
+  .shot { position: absolute; width: 176px; padding: 7px 7px 28px; background: #fff; border-radius: 6px; box-shadow: 0 24px 60px #000a; }
+  .shot canvas { width: 100%; display: block; border-radius: 3px; }
+  .shot span { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 12px; font-weight: 600; color: #333; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; opacity: 0; }
+
+  .browser { position: absolute; border-radius: 14px; overflow: hidden; background: #17171b; box-shadow: 0 40px 100px #000b, 0 0 0 1px #ffffff1c; }
+  .tabs { height: 42px; background: #0f0f12; display: flex; align-items: flex-end; padding: 0 12px; gap: 4px; }
+  .tabs b { height: 34px; padding: 0 16px; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 550; color: #a1a1aa; width: 210px; white-space: nowrap; }
+  .tabs b::before { content: ""; width: 13px; height: 13px; border-radius: 4px; background: var(--c); } .tabs b.on { background: #24242a; color: #fff; }
+  .url { height: 40px; background: #24242a; display: flex; align-items: center; padding: 0 14px; } .url span { flex: 1; height: 26px; border-radius: 13px; background: #131316; color: #9a9aa3; font-size: 12.5px; display: flex; align-items: center; padding: 0 16px; }
+  .page { position: absolute; left: 0; right: 0; top: 82px; bottom: 0; background: #111114; } .page[hidden] { display: none; }
+  .player { position: absolute; left: 24px; top: 20px; background: #050507; border-radius: 10px; overflow: hidden; display: grid; place-items: center; color: #8b8b95; font-size: 15px; }
+  .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .sk { position: absolute; border-radius: 7px; background: #222228; }
+  .notes { background: #fbfaf8; color: #26262b; padding: 30px 44px; } .notes h2 { margin: 0 0 14px; font-size: 27px; letter-spacing: -.01em; } .notes div { font-size: 17px; line-height: 1.95; min-height: 33px; } .notes i { display: inline-block; width: 2px; height: 19px; background: #ff1744; vertical-align: -3px; margin-left: 1px; }
+  #pipwrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px #000c, 0 0 0 1.5px #ffffff40; background: #000; }
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; pointer-events: none; z-index: 2147483647; filter: drop-shadow(0 3px 5px #0009); }
+  #ring { position: absolute; width: 54px; height: 54px; margin: -27px; border-radius: 50%; border: 3px solid #fff; pointer-events: none; opacity: 0; z-index: 2147483646; }
+  .noptr { pointer-events: none; }
+  #end { text-align: center; }
+  #end .in { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
+  #end img { width: 128px; height: 128px; } #end h1 { margin: 20px 0 8px; font-size: 62px; font-weight: 800; letter-spacing: -.03em; }
+  #end .tag { font-size: 27px; color: #c9c9d1; } #end .cta { display: inline-block; margin-top: 30px; padding: 16px 34px; border-radius: 40px; font-size: 24px; font-weight: 700; background: var(--grad); box-shadow: 0 14px 44px #ff174455; }
+  #end .site { margin-top: 18px; font-size: 21px; color: #e4e4e7; } #end .fine { position: absolute; bottom: 26px; left: 0; right: 0; font-size: 12.5px; color: #71717a; }
+  .tall #end h1 { font-size: 54px; } .tall #end .tag { font-size: 25px; }
+</style></head>
+<body>
+<div class="blob noptr" id="b1"></div><div class="blob noptr" id="b2"></div>
+<div class="bug noptr" id="bug"><img src="/icons/icon128.png" alt="">Reel Scrubber &amp; PiP</div>
+<section class="scene" id="reel"><div class="card" id="card"><iframe id="reelf" src="reel.html" width="430" height="764" style="position:absolute;left:0;bottom:0;transform-origin:0 100%"></iframe><div id="flash"></div></div></section>
+<section class="scene" id="pip">
+  <div class="browser" id="browser">
+    <div class="tabs"><b id="tab1" class="on" style="--c:#ff0033">Night train to the coast</b><b id="tab2" style="--c:#4f8cff">Launch plan</b></div>
+    <div class="url"><span id="url">Any site with a video</span></div>
+    <div class="page" id="watch"><div class="player" id="player">Playing in Picture-in-Picture</div></div>
+    <div class="page notes" id="notes" hidden><h2>Launch plan</h2></div>
+  </div>
+  <div id="pipwrap" hidden></div>
+  <div class="keys noptr" id="altp"><div class="key">Alt</div>+<div class="key">P</div></div>
+</section>
+<section class="scene" id="popup"><div class="card" id="popcard"><iframe id="popf" width="320" height="560" style="transform-origin:0 0"></iframe></div></section>
+<section class="scene" id="end"><div class="in"><img src="/icons/icon128.png" alt=""><h1>Reel Scrubber &amp; PiP</h1><div class="tag">Seek it. Slow it down. Pop it out.</div><div class="cta">Free for Chrome</div><div class="site">reelscrubber.bhagwansingh.dev</div></div>
+  <div class="fine">Open source · No account · No tracking &nbsp;|&nbsp; Not affiliated with Instagram, Meta, YouTube or Google.</div></section>
+<div id="ring"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 15.2 L11.6 22 L14.8 20.6 L11.8 14 L17.8 13.6 Z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<script src="/pip-window.js"></script>
+<script type="module">
+import { SCENES } from "./scenes.js";
+const q = new URLSearchParams(location.search), format = q.get("format") || "wide", scene = SCENES[+q.get("scene")], WIDE = format === "wide";
+document.body.classList.add(format);
+const $ = (id) => document.getElementById(id), W = innerWidth, H = innerHeight;
+$(scene.id).classList.add("on");
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, p) => a + (b - a) * p;
+const out = (x) => 1 - (1 - clamp(x)) ** 4, io = (x) => { x = clamp(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; };
+const back = (x) => { x = clamp(x); return 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; };
+const ramp = (t, a, b) => clamp((t - a) / (b - a)), key = (t, pts) => { let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++; return lerp(pts[i][1], pts[i + 1][1], io(ramp(t, pts[i][0], pts[i + 1][0]))); };
+
+// ---------- headlines: words rise in one after the other ----------
+const texts = [];
+function text(from, to, html, sub, opts = {}) {
+  const el = document.createElement("div"); el.className = "txt noptr" + (opts.top ? " top" : "");
+  const h = document.createElement("h1");
+  for (const line of html.split("|")) { const d = document.createElement("div"); for (const w of line.split(" ")) { const s = document.createElement("span"); s.className = "w" + (w.startsWith("*") ? " hot" : ""); s.textContent = w.replace("*", ""); d.append(s, " "); } h.append(d); }
+  el.append(h);
+  if (opts.keys) { const k = document.createElement("div"); k.className = "keys keyrow"; k.innerHTML = opts.keys.map((x) => `<div class="key">${x}</div>`).join(""); el.append(k); }
+  if (sub) { const p = document.createElement("p"); p.textContent = sub; el.append(p); }
+  $(scene.id).append(el); texts.push({ el, from, to, words: [...h.querySelectorAll(".w")], rest: [...el.querySelectorAll("p, .keyrow")], opts });
+}
+function drawTexts(t) {
+  for (const x of texts) {
+    const on = t >= x.from && t < x.to; x.el.style.visibility = on ? "" : "hidden"; if (!on) continue;
+    const leave = ramp(t, x.to - .22, x.to); x.el.style.opacity = 1 - leave;
+    x.words.forEach((w, i) => { const p = out((t - x.from - i * .055) / .5); w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 34 - leave * 14}px)`; });
+    x.rest.forEach((r) => { const p = out((t - x.from - .32) / .5); r.style.opacity = p; r.style.transform = `translateY(${(1 - p) * 20}px)`; });
+    x.el.querySelectorAll(".key").forEach((k) => press(k, t, x.opts.press || []));
+  }
+}
+function press(k, t, times) { let d = 0; for (const p of times) d = Math.max(d, t < p ? ramp(t, p - .09, p) : 1 - ramp(t, p + .08, p + .26)); k.style.transform = `translateY(${d * 6}px)`; k.style.boxShadow = `0 ${6 - d * 5}px 0 #131317, 0 18px 34px #0009, 0 0 ${d * 34}px rgba(255,60,60,${d})`; k.style.borderColor = d > .3 ? "#ff5a5a" : ""; }
+
+// ---------- a video that plays on the hand-moved clock ----------
+const videos = [];
+function drive(v, start) {
+  let playing = true;
+  Object.defineProperty(v, "paused", { get: () => !playing });
+  v.play = async () => { if (!playing) { playing = true; v.dispatchEvent(new Event("play")); v.dispatchEvent(new Event("playing")); } };
+  v.pause = () => { if (playing) { playing = false; v.dispatchEvent(new Event("pause")); } };
+  videos.push(v); v.currentTime = start;
+}
+function seekTo(v, x) {
+  return new Promise((res) => {
+    let done = false; const end = () => { if (!done) { done = true; res(); } };
+    v.addEventListener("seeked", () => { v.requestVideoFrameCallback ? (v.requestVideoFrameCallback(end), __real.setTimeout(end, 60)) : end(); }, { once: true });
+    __real.setTimeout(end, 700); v.currentTime = x;
+  });
+}
+
+// ---------- cursor ----------
+let way = [], downs = [];
+const cache = new Map();
+function at(frame, sel, fx = .5, fy = .5) {
+  const id = sel + fx + fy;
+  return () => {
+    const doc = frame ? frame().contentDocument : document, el = doc?.querySelector(sel), r = el?.getBoundingClientRect();
+    if (r?.width) { let x = r.left + r.width * fx, y = r.top + r.height * fy; if (frame) { const f = frame(), b = f.getBoundingClientRect(), s = b.width / f.offsetWidth; x = b.left + x * s; y = b.top + y * s; } cache.set(id, [x, y]); }
+    return cache.get(id) || [W / 2, H / 2];
+  };
+}
+const pt = (x, y) => () => [x, y];
+function cursorAt(t) {
+  if (!way.length || t < way[0][0]) return null;
+  let i = 0; while (i < way.length - 1 && t >= way[i + 1][0]) i++;
+  const a = way[i], b = way[i + 1]; if (!b) return a[1]();
+  const p = io((t - a[0]) / (b[0] - a[0])), [x0, y0] = a[1](), [x1, y1] = b[1](), d = Math.hypot(x1 - x0, y1 - y0), bow = b[2] ? 0 : Math.sin(p * Math.PI) * d * .07;
+  return [lerp(x0, x1, p) - (y1 - y0) / (d || 1) * bow, lerp(y0, y1, p) + (x1 - x0) / (d || 1) * bow];
+}
+
+// ---------- scenes ----------
+const events = [];     // [time, fn], each run once
+let draw = () => {};
+const img = (e) => new Promise((r) => (e.complete ? r() : (e.onload = r)));
+const frameReady = (f) => new Promise((r) => { const ok = () => f.contentDocument?.readyState === "complete" && f.contentDocument.URL !== "about:blank"; ok() ? r() : f.addEventListener("load", r, { once: true }); });
+const canPlay = (v) => new Promise((r) => (v.readyState >= 3 ? r() : v.addEventListener("canplay", r, { once: true })));
+
+if (scene.id === "reel") {
+  const f = $("reelf"), F = () => f, card = $("card"); await frameReady(f);
+  const fd = f.contentDocument, v = fd.querySelector("video"); await canPlay(v); drive(v, 4.6);
+  const cx = WIDE ? 940 : 360, cardH = WIDE ? 640 : 560, bottom = WIDE ? 680 : 876, S0 = WIDE ? .838 : .733, S1 = WIDE ? 1.3 : 1.14;
+  const hit = (k) => fd.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  text(.25, 3.05, WIDE ? "Did you|catch that|*backflip?" : "Did you catch that|*backflip?");
+  text(3.05, 4, WIDE ? "Missed it?" : "Missed it?");
+  text(4, 8.6, WIDE ? "Just|*drag *back." : "Just *drag *back.", "A real seek bar for Instagram reels on the web.");
+  text(8.6, 12.6, WIDE ? "Slow it|*right *down." : "Slow it *right *down.", "Any speed from 0.25× to 4×.");
+  text(12.6, 15, WIDE ? "Save the|*perfect *frame." : "Save the *perfect *frame.", null, { keys: ["S"], press: [13.1] });
+  text(15, 20, WIDE ? "Loop it till|*you *nail *it." : "Loop it till *you *nail *it.", null, { keys: ["A"], press: [15.75, 17.35] });
+  const TR = (sec) => at(F, ".rs-track", sec / 15, .5);
+  way = [[4.1, pt(W * .62, H + 40)], [5.0, TR(9.0)], [5.25, TR(9.0)], [6.3, TR(5.7), 1], [6.65, TR(6.15), 1], [6.85, TR(6.15)], [7.6, at(F, ".meta", 1.5, -1)], [8.7, at(F, ".meta", 1.5, -1)],
+    [9.3, at(F, ".rs-speed")], [9.65, at(F, ".rs-speed")], [10.15, at(F, '.rs-menu [data-rate="0.5"]')], [10.45, at(F, '.rs-menu [data-rate="0.5"]')], [10.95, TR(6.2)], [11.15, TR(6.2)], [11.8, at(F, ".meta", 1.5, -1)], [14.9, at(F, ".meta", 1.5, -1)], [15.35, TR(6.15)], [15.6, TR(6.15)], [16.3, at(F, ".meta", 1.6, -.4)]];
+  downs = [[5.25, 6.7], [9.45, 9.55], [10.25, 10.35], [11.0, 11.08], [15.42, 15.5]];
+  let shot;
+  events.push([3.95, () => new Promise((r) => { const s = fd.createElement("script"); s.src = "/content.js"; s.onload = r; fd.body.append(s); })],
+    [13.1, () => { hit("s"); const c = document.createElement("canvas"); c.width = 360; c.height = 360; c.getContext("2d").drawImage(v, 0, 230, 720, 720, 0, 0, 360, 360); shot = document.createElement("div"); shot.className = "shot noptr"; shot.append(c); const s = document.createElement("span"); s.textContent = "backflip.png"; shot.append(s); $("reel").append(shot); }],
+    [15.55, () => hit("\\")], [15.75, () => hit("a")], [17.35, () => hit("a")]);
+  draw = (t) => {
+    const s = key(t, [[0, S0 * 1.1], [2.6, S0], [4.5, S0], [5.1, S1], [6.75, S1], [7.2, S0], [8.8, S0], [9.4, S1 * .93], [10.9, S1 * .93], [11.5, S0 * 1.02], [14.9, S0], [15.3, S0 * 1.12], [20, S0 * 1.12]]);
+    const w = 430 * s, bump = out(t / .7);
+    Object.assign(card.style, { width: `${w}px`, height: `${cardH}px`, left: `${cx - w / 2}px`, top: `${bottom - cardH + (1 - bump) * 60}px`, opacity: bump * (1 - ramp(t, 19.8, 20)) });
+    f.style.transform = `scale(${s})`;
+    $("flash").style.opacity = t >= 13.1 ? .85 * (1 - ramp(t, 13.1, 13.5)) : 0;
+    if (shot) { const p = back((t - 13.1) / .55), g = ramp(t, 14.75, 15); Object.assign(shot.style, { left: WIDE ? "560px" : "28px", top: WIDE ? "440px" : "470px", transform: `rotate(${-8 * p}deg) scale(${.4 + .6 * p})`, opacity: clamp(p * 2) * (1 - g) }); }
+  };
+}
+
+if (scene.id === "pip") {
+  const B = WIDE ? { x: 140, y: 196, w: 1000, h: 500 } : { x: 30, y: 272, w: 660, h: 600 }, wrap = $("pipwrap"), player = $("player");
+  Object.assign($("browser").style, { left: `${B.x}px`, top: `${B.y}px`, width: `${B.w}px`, height: `${B.h}px` });
+  const pw = WIDE ? 640 : 612, ph = pw * 9 / 16; Object.assign(player.style, { width: `${pw}px`, height: `${ph}px` });
+  const sk = (x, y, w, h) => { const d = document.createElement("div"); d.className = "sk"; Object.assign(d.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` }); $("watch").append(d); };
+  if (WIDE) for (let i = 0; i < 4; i++) { sk(688, 20 + i * 96, 132, 78); sk(834, 28 + i * 96, 130, 13); sk(834, 52 + i * 96, 86, 11); }
+  sk(24, ph + 36, pw * .55, 17); sk(24, ph + 64, pw * .3, 12); if (!WIDE) for (let i = 0; i < 2; i++) sk(24 + i * 314, ph + 96, 298, 60);
+  const v = document.createElement("video"); Object.assign(v, { muted: false, playsInline: true, preload: "auto", src: "/dist/video/train.mp4" }); player.append(v); await canPlay(v); v.volume = .7; drive(v, 3);
+  let win; const P = () => $("pipframe");
+  Object.defineProperty(window, "documentPictureInPicture", { configurable: true, value: { window: null, requestWindow: async ({ width, height }) => {
+    const i = document.createElement("iframe"); i.id = "pipframe"; i.width = width; i.height = height; wrap.append(i); Object.assign(wrap.style, { width: `${width}px`, height: `${height}px` }); return (this_ => (win = i.contentWindow))(); } } });
+  const S = scene.start;
+  text(S + .1, S + 3.1, "Pop any video *out", "Works on YouTube and most video sites", { top: true });
+  text(S + 3.1, S + 5.6, WIDE ? "Keep watching *while *you *work" : "Keep watching|*while *you *work", "It stays on top of every tab and app", { top: true });
+  text(S + 5.6, S + 8, WIDE ? "A full player, *right *there" : "A full player,|*right *there", "Advanced PiP: seek, speed, volume, loop, captions", { top: true });
+  events.push([S + 1.5, async () => { const was = v.currentTime; await __rsPipWindow.open(v);
+      if (v.readyState < 3) { await canPlay(v); await seekTo(v, was); }   // changing documents reloads the clip here
+      win.document.querySelector(".site").textContent = "youtube.com"; wrap.hidden = false; }],
+    [S + 2.95, () => { $("watch").hidden = true; $("notes").hidden = false; $("tab1").className = ""; $("tab2").className = "on"; $("url").textContent = "Your notes"; }]);
+  const LINES = ["1. Record the demo", "2. Upload to the Chrome Web Store", "3. Share it with friends", "4. Celebrate"], rows = LINES.map(() => { const d = document.createElement("div"); $("notes").append(d); return d; });
+  way = [[S + 1.9, pt(W * .55, H + 40)], [S + 2.75, at(null, "#tab2")], [S + 3.05, at(null, "#tab2")], [S + 4.1, at(P, ".bar", .45, .3)], [S + 4.5, at(P, ".bar", .45, .3)], [S + 5.0, at(P, ".btn.chip")], [S + 5.35, at(P, ".btn.chip")], [S + 5.95, at(P, ".chipbtn:nth-child(6)")], [S + 6.35, at(P, ".chipbtn:nth-child(6)")], [S + 6.9, at(P, ".bar", .45, .3)], [S + 8, at(P, ".bar", .5, .3)]];
+  downs = [[S + 2.87, S + 2.95], [S + 5.12, S + 5.2], [S + 6.1, S + 6.18]];
+  draw = (t) => {
+    const u = t - S, inn = out(u / .6), o = ramp(u, 7.8, 8);
+    Object.assign($("browser").style, { transform: `translateY(${(1 - inn) * 60}px) scale(${.96 + .04 * inn})`, opacity: inn * (1 - o) });
+    const typed = Math.max(0, (u - 3.2) * 24); let n = typed; rows.forEach((r, i) => { const s = LINES[i].slice(0, Math.max(0, n)); r.textContent = s; if (n >= 0 && (n < LINES[i].length || i === LINES.length - 1)) r.append(document.createElement("i")); n -= LINES[i].length; });
+    if (!wrap.hidden) {
+      const p = io((u - 1.55) / .75), fs = WIDE ? .96 : .92, x0 = B.x + 24, y0 = B.y + 102, s0 = pw / 560, x1 = WIDE ? 712 : 720 - 560 * fs - 18, y1 = H - 315 * fs - (WIDE ? 26 : 22);
+      const arc = Math.sin(p * Math.PI) * -26; Object.assign(wrap.style, { transform: `translate(${lerp(x0, x1, p)}px, ${lerp(y0, y1, p) + arc}px) scale(${lerp(s0, fs, p)})`, opacity: 1 - o });
+    }
+    const k = $("altp"), ki = back((u - .55) / .4), ko = ramp(u, 1.95, 2.2);
+    Object.assign(k.style, { left: "50%", top: WIDE ? "400px" : "440px", transform: `translate(-50%, 0) scale(${.7 + .3 * ki})`, opacity: u < .55 ? 0 : clamp(ki * 2) * (1 - ko) });
+    k.querySelectorAll(".key").forEach((e) => press(e, u, [1.45]));
+  };
+}
+
+if (scene.id === "popup") {
+  const f = $("popf"), F = () => f, S = scene.start; f.src = "/popup.html"; await frameReady(f); await new Promise((r) => __real.setTimeout(r, 400));
+  const h = f.contentDocument.documentElement.getBoundingClientRect(); const ph = Math.ceil(f.contentDocument.body.getBoundingClientRect().height) + 20; f.height = ph;
+  const sc = Math.min(WIDE ? 1.3 : 1.2, (WIDE ? 664 : 600) / ph), fd = f.contentDocument;
+  Object.assign($("popcard").style, { width: `${320 * sc}px`, height: `${ph * sc}px`, left: `${(WIDE ? 940 : 360) - 160 * sc}px`, top: `${WIDE ? (H - ph * sc) / 2 : 284}px` }); f.style.transform = `scale(${sc})`;
+  text(S + .1, S + 2.9, WIDE ? "Which tab is|making *that|*noise?" : "Which tab is making|*that *noise?", WIDE ? "Find it, jump to it, or pause it. One click." : "Find it, jump to it, or pause it.");
+  text(S + 2.9, S + 6, WIDE ? "Drifting off?|*It *pauses|*itself." : "Drifting off?|*It *pauses *itself.", "Sleep timer from 15 minutes to 2 hours.");
+  const btn = at(F, ".tab:nth-child(2) .icon-btn");
+  way = [[S + .5, pt(W * .6, H + 40)], [S + 1.35, btn], [S + 1.8, btn], [S + 3.2, at(F, "#sleep-select")], [S + 3.8, at(F, "#sleep-select")], [S + 4.6, at(F, "#sleep-select", .9, 3)]];
+  downs = [[S + 1.5, S + 1.58]];
+  events.push([S + 3.5, () => { const s = fd.querySelector("#sleep-select"); s.value = "30"; s.dispatchEvent(new Event("change")); }]);
+  draw = (t) => { const u = t - S, p = out(u / .6), o = ramp(u, 5.8, 6); Object.assign($("popcard").style, { transform: `translateY(${(1 - p) * 60}px)`, opacity: p * (1 - o) }); };
+}
+
+if (scene.id === "end") {
+  const S = scene.start, parts = [...document.querySelectorAll("#end .in > *, #end .fine")]; await Promise.all([...document.images].map(img));
+  draw = (t) => { const u = t - S; parts.forEach((e, i) => { const p = i === 0 ? back(u / .55) : out((u - .15 - i * .16) / .6); e.style.opacity = clamp(p * 1.5); e.style.transform = i === 0 ? `scale(${.5 + .5 * p})` : `translateY(${(1 - p) * 26}px)`; if (i === 3 && u > 1.2) e.style.transform = `scale(${1 + .025 * Math.sin((u - 1.2) * Math.PI) ** 2})`; }); document.body.style.opacity = 1 - ramp(u, 5.6, 6); };
+}
+await document.fonts.ready;
+
+// ---------- one frame ----------
+const docs = () => [document, ...[...document.querySelectorAll("iframe")].map((f) => f.contentDocument).filter(Boolean)];
+let nowMs = 0, last = null;
+window.settle = () => {
+  $("pipframe")?.contentDocument.dispatchEvent(new MouseEvent("mousemove"));   // the controls stay up in this scene
+  // CSS transitions and animations follow the hand-moved clock too
+  for (const d of docs()) for (const a of d.getAnimations()) {
+    a.__t0 ??= nowMs; const e = a.effect.getComputedTiming().endTime, c = nowMs - a.__t0;
+    if (a.playState !== "finished") a.pause();
+    c >= e ? a.finish() : (a.currentTime = c);
+  }
+};
+window.renderAt = async (t) => {
+  const dt = last == null ? 0 : t - last; last = t; nowMs = t * 1000;
+  for (const d of docs()) d.defaultView.__tick?.(nowMs);
+  for (const e of events) if (!e.done && t >= e[0]) { e.done = true; await e[1](); }
+  draw(t); drawTexts(t);
+  await Promise.all(videos.map((v) => (v.paused || !dt ? 0 : seekTo(v, Math.min(v.duration - .05, v.currentTime + dt * v.playbackRate)))));
+  for (const d of docs()) d.defaultView.__tick?.(nowMs);
+  const g = (id, x, y, c) => { $(id).style.left = `${x}px`; $(id).style.top = `${y}px`; $(id).style.background = `radial-gradient(closest-side, ${c}, transparent)`; };
+  g("b1", W * .85 + Math.sin(t * .4) * 90, H * .15 + Math.cos(t * .5) * 60, "rgba(255,50,60,.30)"); g("b2", W * .08 + Math.cos(t * .35) * 80, H * .95 + Math.sin(t * .45) * 50, "rgba(255,120,20,.17)");
+  $("bug").style.opacity = scene.id === "end" ? 0 : scene.id === "reel" ? ramp(t, 4, 4.4) : 1;
+  const c = cursorAt(t), fade = clamp((scene.end - t) / .2); $("cursor").style.display = c ? "" : "none"; $("cursor").style.opacity = fade;
+  const down = downs.some(([a, b]) => t >= a && t < b);
+  if (c) { $("cursor").style.transform = `translate(${c[0] - 4}px, ${c[1] - 2}px) scale(${down ? .88 : 1})`; }
+  const hitD = downs.findLast(([a]) => t >= a), rp = hitD && c ? ramp(t, hitD[0], hitD[0] + .4) : 1; if (c) Object.assign($("ring").style, { left: `${c[0]}px`, top: `${c[1]}px`, opacity: (1 - rp) * .9, transform: `scale(${.3 + rp * .9})` });
+  settle();
+  return c ? { x: Math.round(c[0]), y: Math.round(c[1]), down } : {};
+};
+window.__ready = true;
+</script>
+</body></html>
